@@ -41,7 +41,7 @@ export function enter(view, dir) {
   const list = [...pad.children].flatMap((n) => (n.matches('.stack, .grid') ? [...n.children] : n.matches('.bit, .hero, .scene, .lang, .art') ? [] : [n]));
   list.forEach((n, i) => move(n, [{ opacity: 0, transform: `translateX(${dir * 44}px)` }, { opacity: 1, transform: 'none' }], SOFT, { delay: 60 + Math.min(i, 8) * 42 }));
   land(pad.querySelector('.hero, .scene, .stage'));
-  deal(pad.querySelectorAll('.week li'));
+  deal(pad.querySelectorAll('.week li, .play'));
   deal(pad.querySelectorAll('.board .tile'));
 }
 
@@ -74,3 +74,14 @@ export function countUp(el, to, text, onTick) {
   setTimeout(step, 420);
 }
 export const buzz = () => { try { navigator.vibrate?.(8); } catch { /* 진동 없는 기기 */ } };
+
+// 누른 카드가 그 자리에서 화면 가득 커진다
+export function grow(view, old, a) {
+  const el = view.firstElementChild; const b = el.getBoundingClientRect();
+  if (calm.matches) return;
+  Object.assign(old.style, { position: 'absolute', inset: 0, zIndex: -1 }); // 커지는 동안 뒤에 홈을 남겨 둔다
+  const y = old.scrollTop; old.inert = true; old.setAttribute('aria-hidden', 'true'); view.append(old); old.scrollTop = y;
+  setTimeout(() => old.remove(), 650);
+  move(el, [{ clipPath: `inset(${Math.max(0, a.top - b.top)}px ${b.right - a.right}px ${Math.max(0, b.bottom - a.bottom)}px ${a.left - b.left}px round 30px)` }, { clipPath: 'inset(0 0 0 0 round 0px)' }], SOFT);
+  [...el.querySelectorAll('.mid > *, .foot')].forEach((n, i) => move(n, [{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], SOFT, { delay: 130 + i * 55 }));
+}
