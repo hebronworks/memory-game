@@ -1,7 +1,7 @@
 // 검토용 조작 패널: 화면 이동, 강조 색, 언어, 밝기.
 import { COLORS } from './color.js';
 
-const NAMES = { login: '로그인', kind: '게임 고르기', intro: '테스트 안내', test: '레벨 테스트', level: '테스트 결과', minutes: '훈련 시간', when: '알림 시간', alarm: '알림 방식', you: '나이·성별', done: '완료' };
+const NAMES = { login: '로그인', kind: '게임 고르기', intro: '테스트 안내', test: '레벨 테스트', level: '테스트 결과', minutes: '훈련 시간', when: '알림 시간', alarm: '알림 방식', you: '나이·성별', done: '완료', home: '홈', settings: '설정' };
 
 export function panel(app) {
   const el = document.createElement('aside');

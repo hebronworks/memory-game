@@ -154,13 +154,40 @@ img { display: block; }
 
 .opts.done button:not(.on) { opacity: .35; transition: opacity .2s; }
 
+/* 홈: 오늘 할 게임 하나가 주인공 */
+.home { gap: 26px; padding-top: calc(18px + env(safe-area-inset-top)); padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+.home header { display: flex; align-items: center; justify-content: space-between; }
+.home h2 { margin: 0; font-size: 21px; font-weight: 850; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.home h2 span { font-size: 17px; font-weight: 700; color: var(--sub); }
+.gear { width: 52px; height: 52px; margin-right: -10px; display: grid; place-items: center; color: var(--sub); border-radius: 16px; } .gear svg { width: 28px; }
+.today { background: var(--c); color: var(--on); border-radius: 30px; padding: 26px 20px 20px; text-align: center; box-shadow: 0 6px 0 var(--deep); }
+.today h2 { justify-content: center; font-size: 30px; font-weight: 900; letter-spacing: -.02em; margin-top: 18px; }
+.today p { font-size: 19px; margin: 2px 0 18px; }
+.stage { height: 112px; display: grid; place-items: center; }
+.today .trio { height: 100%; width: min(290px, 100%); margin: 0; }
+.today .front:not(.gone) { background: #fff; box-shadow: 0 5px 0 color-mix(in oklab, var(--c) 35%, #fff); }
+.today .front.gone { color: var(--on); border-color: color-mix(in oklab, var(--on) 60%, var(--c)); }
+.today .back { background: color-mix(in oklab, var(--c) 62%, #fff); box-shadow: 0 5px 0 color-mix(in oklab, var(--c) 80%, #fff); }
+.plate { width: 112px; height: 112px; border-radius: 28px; background: #fff; display: grid; place-items: center; box-shadow: 0 5px 0 color-mix(in oklab, var(--c) 35%, #fff); } .plate img { width: 76px; height: 76px; }
+.start { background: #fff; color: color-mix(in oklab, var(--c) 82%, #000); box-shadow: 0 5px 0 color-mix(in oklab, var(--c) 35%, #fff); }
+.start:active:not(:disabled) { box-shadow: 0 0 0 transparent; }
+.week ol { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.week li { display: grid; justify-items: center; gap: 6px; font-size: 16px; color: var(--sub); }
+.week i { width: min(40px, 100%); aspect-ratio: 1; border-radius: 50%; background: var(--line); display: grid; place-items: center; }
+.week .now { color: var(--cink); font-weight: 900; } .week .now i { background: var(--soft); box-shadow: inset 0 0 0 3px var(--c); }
+.week .did i { background: var(--c); } .week svg { width: 20px; fill: none; stroke: var(--on); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+.minis button { display: grid; justify-items: center; gap: 8px; padding: 16px 6px 14px; border-radius: 22px; font-size: 18px; font-weight: 800; background: var(--bg); box-shadow: inset 0 0 0 2px var(--line), 0 4px 0 var(--line); transition: transform .06s; }
+.minis button:active { transform: translateY(3px); } .minis img { width: 52px; height: 52px; }
+.quiet { color: var(--sub); }
+
 /* 검토용 패널 */
 #panel { position: fixed; z-index: 5; right: 0; top: 0; bottom: 0; width: 280px; transform: translateX(100%); transition: transform .25s; background: light-dark(#fff, #2a2420); box-shadow: -2px 0 0 var(--line); font-size: 16px; }
 #panel.open { transform: none; }
 #panel-open { position: absolute; right: 100%; top: 40%; width: 20px; height: 72px; padding: 0; background: light-dark(#33271f, #fbf6f1); color: light-dark(#fff, #33271f); border-radius: 12px 0 0 12px; font-size: 18px; opacity: .55; }
 #panel-body { height: 100%; overflow-y: auto; padding: 20px; visibility: hidden; } #panel.open #panel-body { visibility: visible; }
 #panel h2 { font-size: 15px; margin: 18px 0 8px; color: var(--sub); } #panel h2:first-child { margin-top: 0; }
-#panel nav { display: grid; grid-template: repeat(5, auto) / 1fr 1fr; grid-auto-flow: column; gap: 2px; }
+#panel nav { display: grid; grid-template: repeat(6, auto) / 1fr 1fr; grid-auto-flow: column; gap: 2px; }
 #panel nav button { display: flex; gap: 6px; align-items: center; min-height: 44px; padding: 0 8px; white-space: nowrap; font-size: 15px; border-radius: 12px; text-align: start; }
 #panel nav span { color: var(--sub); width: 18px; font-variant-numeric: tabular-nums; }
 #panel nav [aria-current] { background: var(--c); color: var(--on); } #panel nav [aria-current] span { color: inherit; }

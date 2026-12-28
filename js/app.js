@@ -10,26 +10,39 @@ import { calm, leave, enter, pick, roll, deal, countUp, buzz, land } from './mot
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
 const KEY = 'dotorio-onboarding-3';
-const ORDER = ['login', 'kind', 'intro', 'test', 'level', 'minutes', 'when', 'alarm', 'you', 'done'];
+const ORDER = ['login', 'kind', 'intro', 'test', 'level', 'minutes', 'when', 'alarm', 'you', 'done', 'home', 'settings'];
 const STOPS = ['kind', 'intro', 'minutes', 'when', 'alarm', 'you']; // 위쪽 길에 보이는 여섯 정거장
 const stopOf = { test: 'intro', level: 'intro' };
-const fresh = () => ({ at: 'login', lang: /^ko/i.test(navigator.language) ? 'ko' : 'en', provider: '', kind: ['pic'], level: 0, minutes: 3, own: false, when: 'am', time: '09:00', days: [1, 1, 1, 1, 1, 1, 1], off: false, alarm: '', age: -1, gender: '', color: '#6741d9', mode: '' });
+const fresh = () => ({ at: 'login', lang: /^ko/i.test(navigator.language) ? 'ko' : 'en', provider: '', kind: ['pic'], level: 0, minutes: 3, own: false, when: 'am', time: '09:00', days: [1, 1, 1, 1, 1, 1, 1], off: false, alarm: '', age: -1, gender: '', color: '#6741d9', mode: '', ready: false, log: {} });
 const TIMES = { am: '09:00', noon: '12:30', pm: '19:00' };
 
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* 저장이 막힌 브라우저 */ }
 if (!ORDER.includes(S.at)) S.at = 'login';
+// 설정을 마치고 로그인한 사람에게는 홈과 설정만 보인다
+const inside = (at) => (S.ready && S.provider && !['home', 'settings'].includes(at) ? 'home' : at);
+S.at = inside(S.at);
 let T = TEXT[S.lang];
 let run = 0;         // 화면을 떠나면 진행 중이던 문제를 멈춘다
-let editing = false; // 마지막 화면에서 고치러 온 경우
+let editing = ''; // 고치러 온 경우, 끝나면 돌아갈 화면('done' 또는 'settings')
+let game = '';    // 홈에서 직접 고른 게임
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* 저장 없이 진행 */ } };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const tick = '<span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.500l3.300 3.300L13 5"/></svg></span>';
 const foot = (label = T.next, { off = false, extra = '', a = 'next' } = {}) => `<div class="foot"><button class="go" data-a="${a}" ${off ? 'disabled' : ''}>${label}</button>${extra}</div>`;
+const nx = () => (editing ? T.save : T.next);
 const head = (t, s = '') => `<div><h1 tabindex="-1">${t}</h1>${s ? `<p class="sub" style="margin-top:6px">${s}</p>` : ''}</div>`;
 const clock = (t) => { const [h, m] = t.split(':'); return new Date(2020, 0, 1, h, m).toLocaleTimeString(S.lang === 'ko' ? 'ko-KR' : 'en-US', { hour: 'numeric', minute: '2-digit' }); };
 const dayName = (i, w = 'narrow') => new Date(2024, 0, 1 + i).toLocaleDateString(S.lang === 'ko' ? 'ko-KR' : 'en-US', { weekday: w });
+
+const dayKey = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; // S.log의 열쇠. 게임을 마친 날에 1을 적는다
+const whenText = () => (S.off ? T.off : `${S.days.every(Boolean) ? T.every : S.days.map((d, i) => (d ? dayName(i, 'short') : '')).filter(Boolean).join(' ')} <span class="nb">${clock(S.time)}</span>`);
+const ticket = (rows) => `<div class="ticket">${Object.entries(rows).map(([k, v]) => `<button data-edit="${k}"><span>${T.rows[k]}</span><b>${v}</b></button>`).join('')}</div>`;
+const KINDS = ['pic', 'num', 'path', 'beat'];
+const kindArt = (k) => (k === 'num' ? `<img alt="" src="${numArt}">` : img({ pic: 'strawberry', path: 'trail', beat: 'note' }[k]));
+const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.500l3.300 3.300L13 5"/></svg>';
+const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg>';
 
 /* 화면들 */
 const row = (attr, on, body) => `<button class="row ${on ? 'on' : ''}" ${attr} aria-pressed="${!!on}">${body}${tick}</button>`;
@@ -37,32 +50,50 @@ const screens = {
   login: () => `<div class="login"><button class="lang" data-a="lang">${T.other}</button><div class="art"><div class="board" aria-hidden="true">${tile('strawberry')}</div></div><h1 class="logo" tabindex="-1">Dotorio</h1><p class="sub">${T.loginSub}</p>
     <div class="foot">${T.signs.map((k) => `<button class="sign ${k}" data-a="${k}">${SIGN[k]}${T[k]}</button>`).join('')}</div></div>`,
 
-  kind: () => `<div class="pad">${head(T.kindTitle)}<div class="grid">${[['pic', 'strawberry'], ['num', ''], ['path', 'trail'], ['beat', 'note']].map(([k, a]) => `<button class="card ${S.kind.includes(k) ? 'on' : ''}" data-kind="${k}" aria-pressed="${S.kind.includes(k)}">${a ? img(a) : `<img alt="" src="${numArt}">`}${T.kinds[k]}${tick}</button>`).join('')}</div></div>${foot(S.kind.length ? T.next : T.kindCta, { off: !S.kind.length })}`,
+  kind: () => `<div class="pad">${head(T.kindTitle)}<div class="grid">${KINDS.map((k) => `<button class="card ${S.kind.includes(k) ? 'on' : ''}" data-kind="${k}" aria-pressed="${S.kind.includes(k)}">${kindArt(k)}${T.kinds[k]}${tick}</button>`).join('')}</div></div>${foot(S.kind.length ? nx() : T.kindCta, { off: !S.kind.length })}`,
 
   intro: () => `<div class="pad mid"><div class="hero trio" aria-hidden="true">${TRIO.map((v, i) => tile(v, i)).join('')}</div>${head(T.introTitle, T.introSub)}</div>${foot(T.introCta)}`,
 
   test: () => { play(); return ''; },
 
-  level: () => `<div class="pad mid"><p class="lv">${T.level} ${S.level}</p><div class="steps" aria-hidden="true">${[...Array(10)].map((_, i) => `<i class="${i < S.level ? 'on' : ''}" style="height:${19 + i * 9}%"></i>`).join('')}</div>${head(T.overTitle, T.overSub)}</div>${foot()}`,
+  level: () => `<div class="pad mid"><p class="lv">${T.level} ${S.level}</p><div class="steps" aria-hidden="true">${[...Array(10)].map((_, i) => `<i class="${i < S.level ? 'on' : ''}" style="height:${19 + i * 9}%"></i>`).join('')}</div>${head(T.overTitle, T.overSub)}</div>${foot(nx())}`,
 
   minutes: () => `<div class="pad">${head(T.minTitle)}<div class="stack">${[1, 3, 5].map((n) => row(`data-min="${n}"`, !S.own && S.minutes === n, `<span class="ring" style="--p:${n * 20}%"></span><span>${T.min(n)}${n === 3 ? `<em>${T.rec}</em>` : ''}</span>`)).join('')}
-    ${S.own ? `<div class="count"><button data-a="less" aria-label="${T.less}">−</button><b aria-live="polite">${T.min(S.minutes)}</b><button data-a="more" aria-label="${T.more}">+</button></div>` : `<button class="link" data-a="own">${T.own}</button>`}</div></div>${foot()}`,
+    ${S.own ? `<div class="count"><button data-a="less" aria-label="${T.less}">−</button><b aria-live="polite">${T.min(S.minutes)}</b><button data-a="more" aria-label="${T.more}">+</button></div>` : `<button class="link" data-a="own">${T.own}</button>`}</div></div>${foot(nx())}`,
 
   when: () => `<div class="pad">${head(T.whenTitle)}<div class="stack">${Object.keys(TIMES).map((k) => row(`data-when="${k}"`, S.when === k, `<span>${T.whens[k]}</span><span class="at">${clock(TIMES[k])}</span>`)).join('')}
     ${row('data-when="own"', S.when === 'own', `<span>${T.whenOwn}</span>`)}
-    ${S.when === 'own' ? `<input class="time" id="time" type="time" value="${S.time}" aria-label="${T.time}"><div class="chips days" role="group" aria-label="${T.days}">${S.days.map((d, i) => `<button class="${d ? 'on' : ''}" data-day="${i}" aria-pressed="${!!d}" aria-label="${dayName(i, 'long')}">${dayName(i)}</button>`).join('')}</div>` : ''}</div></div>${foot(T.next, { extra: `<button class="link" data-a="silent">${T.whenOff}</button>` })}`,
+    ${S.when === 'own' ? `<input class="time" id="time" type="time" value="${S.time}" aria-label="${T.time}"><div class="chips days" role="group" aria-label="${T.days}">${S.days.map((d, i) => `<button class="${d ? 'on' : ''}" data-day="${i}" aria-pressed="${!!d}" aria-label="${dayName(i, 'long')}">${dayName(i)}</button>`).join('')}</div>` : ''}</div></div>${foot(editing && S.alarm ? T.save : T.next, { extra: `<button class="link" data-a="silent">${T.whenOff}</button>` })}`,
 
-  alarm: () => `<div class="pad"><div class="scene ${S.alarm}" aria-hidden="true">${S.alarm === 'nudge' ? `<div class="note">${img('bell')}<span><b>Dotorio</b>${T.due}</span></div>` : `<div class="bell">${img('bell')}</div>`}</div>${head(T.alarmTitle)}<div class="stack">${['ring', 'nudge'].map((k) => row(`data-alarm="${k}"`, S.alarm === k, `<span>${T[k]}<small>${T[`${k}D`]}</small></span>`)).join('')}</div></div>${foot(S.alarm ? T.next : T.alarmCta, { off: !S.alarm })}`,
+  alarm: () => `<div class="pad"><div class="scene ${S.alarm}" aria-hidden="true">${S.alarm === 'nudge' ? `<div class="note">${img('bell')}<span><b>Dotorio</b>${T.due}</span></div>` : `<div class="bell">${img('bell')}</div>`}</div>${head(T.alarmTitle)}<div class="stack">${['ring', 'nudge'].map((k) => row(`data-alarm="${k}"`, S.alarm === k, `<span>${T[k]}<small>${T[`${k}D`]}</small></span>`)).join('')}</div></div>${foot(S.alarm ? nx() : T.alarmCta, { off: !S.alarm })}`,
 
   you: () => `<div class="pad">${head(T.youTitle)}<p class="label">${T.age}</p><div class="chips ages">${T.ages.map((a, i) => `<button class="${S.age === i ? 'on' : ''}" data-age="${i}" aria-pressed="${S.age === i}">${a}</button>`).join('')}</div>${S.age === 0 ? `<p class="warn">${T.young}</p>` : ''}
-    <p class="label">${T.gender}</p><div class="chips two">${Object.keys(T.genders).map((g) => `<button class="${S.gender === g ? 'on' : ''}" data-gender="${g}" aria-pressed="${S.gender === g}">${T.genders[g]}</button>`).join('')}</div></div>${foot(S.age >= 0 || S.gender ? T.next : T.skip)}`,
+    <p class="label">${T.gender}</p><div class="chips two">${Object.keys(T.genders).map((g) => `<button class="${S.gender === g ? 'on' : ''}" data-gender="${g}" aria-pressed="${S.gender === g}">${T.genders[g]}</button>`).join('')}</div></div>${foot(S.age >= 0 || S.gender || editing ? nx() : T.skip)}`,
 
   done: () => {
-    const all = S.days.every(Boolean);
-    const rows = { minutes: T.min(S.minutes), when: S.off ? T.off : `${all ? T.every : S.days.map((d, i) => (d ? dayName(i, 'short') : '')).filter(Boolean).join(' ')} <span class="nb">${clock(S.time)}</span>` };
+    const rows = { minutes: T.min(S.minutes), when: whenText() };
     if (!S.off && S.alarm) rows.alarm = T.sum[S.alarm];
     const bits = [...Array(22)].map((_, i) => `<i class="bit" style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * 0.09}s;background:${CONFETTI[i % CONFETTI.length]}"></i>`).join('');
-    return `<div class="pad mid">${bits}<div class="hero seal" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M17 33l10.500 10.500L47.500 22" pathLength="1"/></svg></div>${head(T.doneTitle)}<div class="ticket">${Object.entries(rows).map(([k, v]) => `<button data-edit="${k}"><span>${T.rows[k]}</span><b>${v}</b></button>`).join('')}</div></div>${foot(T.play, { a: 'soon' })}`;
+    return `<div class="pad mid">${bits}<div class="hero seal" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M17 33l10.500 10.500L47.500 22" pathLength="1"/></svg></div>${head(T.doneTitle)}${ticket(rows)}</div>${foot(T.play, { a: 'home' })}`;
+  },
+
+  home: () => {
+    const now = new Date(); const today = (now.getDay() + 6) % 7;
+    const k = game || S.kind[Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5) % S.kind.length] || 'pic';
+    const week = [...Array(7)].map((_, i) => { const d = new Date(now); d.setDate(now.getDate() - today + i); return !!S.log[dayKey(d)]; });
+    const n = week.filter(Boolean).length;
+    return `<div class="pad home"><header><h1 tabindex="-1">${T.homeTitle}</h1><button class="gear" data-a="settings" aria-label="${T.settings}">${GEAR}</button></header>
+      <section class="today"><div class="stage" aria-hidden="true">${k === 'pic' ? `<div class="trio">${TRIO.map((v, i) => tile(v, i)).join('')}</div>` : `<span class="plate">${kindArt(k)}</span>`}</div><h2>${T.games[k]}</h2><p>${T.min(S.minutes)} · ${T.level} ${S.level || 1}</p><button class="go start" data-a="soon">${T.start}</button></section>
+      <section class="week"><h2>${T.week}<span>${T.weekSub(n)}</span></h2><ol>${week.map((d, i) => `<li class="${d ? 'did' : ''} ${i === today ? 'now' : ''}" ${i === today ? 'aria-current="date"' : ''} aria-label="${dayName(i, 'long')}${d ? `, ${T.did}` : ''}"><i>${d ? CHECK : ''}</i>${dayName(i)}</li>`).join('')}</ol></section>
+      <section><h2>${T.others}</h2><div class="minis">${KINDS.filter((x) => x !== k).map((x) => `<button data-game="${x}">${kindArt(x)}<span>${T.kinds[x]}</span></button>`).join('')}</div></section></div>`;
+  },
+
+  settings: () => {
+    const rows = { kind: S.kind.map((k) => T.kinds[k]).join(', '), minutes: T.min(S.minutes), when: whenText() };
+    if (!S.off && S.alarm) rows.alarm = T.sum[S.alarm];
+    rows.intro = `${T.level} ${S.level || 1}`;
+    rows.you = [T.ages[S.age], T.genders[S.gender]].filter(Boolean).join(', ') || T.none;
+    return `<div class="pad">${head(T.settings)}${ticket(rows)}<div class="ticket"><button data-a="lang"><span>${T.language}</span><b>${T.self}</b></button></div><button class="link quiet" data-a="logout">${T.logout}</button></div>`;
   },
 };
 const numArt = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-9 22 34)"><rect x="4" y="13" width="34" height="42" rx="9" fill="#e8590c"/><text x="21" y="45" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#fff">7</text></g><g transform="rotate(8 44 34)"><rect x="28" y="11" width="33" height="42" rx="9" fill="#ffc342"/><text x="44.500" y="43" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#191f28">3</text></g></svg>')}`;
@@ -117,7 +148,8 @@ function render() {
   T = TEXT[S.lang];
   document.documentElement.lang = S.lang;
   const top = $('#top'); const now = STOPS.indexOf(stopOf[S.at] || S.at);
-  top.hidden = now < 0;
+  top.hidden = now < 0 && S.at !== 'settings';
+  $('#trail').style.visibility = editing || S.at === 'settings' ? 'hidden' : '';
   $('#back').ariaLabel = T.back;
   const trail = $('#trail');
   if (!trail.children.length) trail.innerHTML = '<b class="fill"></b>';
@@ -129,7 +161,7 @@ function render() {
 }
 // 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서 들어온다
 function show(from) {
-  const dir = ORDER.indexOf(S.at) < ORDER.indexOf(from) ? -1 : 1;
+  const dir = from === 'settings' && editing ? 1 : S.at === 'settings' && from !== 'home' ? -1 : ORDER.indexOf(S.at) < ORDER.indexOf(from) ? -1 : 1;
   leave(view, dir); render(); enter(view, dir);
   if (S.at === 'level') countUp(view.querySelector('.lv'), S.level, (n) => `${T.level} ${n}`, (n) => { view.querySelectorAll('.steps i').forEach((s, i) => s.classList.toggle('on', i < n)); if (n > 1) sfx.count(n); });
 }
@@ -146,25 +178,28 @@ function redraw(sel) {
   const el = sel && view.querySelector(sel);
   if (el) { el.focus({ preventScroll: true }); if (el.matches('.on')) pick(el); }
 }
-addEventListener('popstate', (e) => { const from = S.at; run++; S.at = e.state?.at || 'login'; if (S.at === 'test') S.at = 'intro'; editing = false; save(); show(from); });
+addEventListener('popstate', (e) => { const from = S.at; run++; S.at = inside(e.state?.at || 'login'); if (S.at === 'test') S.at = 'intro'; editing = ''; save(); show(from); });
 addEventListener('pointerdown', unlock, { once: true });
-$('#back').onclick = () => { if (S.at === 'kind') go('login', true); else if (editing) { editing = false; go('done', true); } else { const i = ORDER.indexOf(S.at); go(S.at === 'minutes' ? 'intro' : S.at === 'you' && S.off ? 'when' : ORDER[i - 1] === 'test' ? 'intro' : ORDER[i - 1], true); } };
+$('#back').onclick = () => { if (editing) { const to = editing; editing = ''; go(to, true); } else if (S.at === 'settings') go('home', true); else if (S.at === 'kind') go('login', true); else { const i = ORDER.indexOf(S.at); go(S.at === 'minutes' ? 'intro' : S.at === 'you' && S.off ? 'when' : ORDER[i - 1] === 'test' ? 'intro' : ORDER[i - 1], true); } };
 
 const acts = {
   lang() { S.lang = S.lang === 'ko' ? 'en' : 'ko'; redraw('[data-a=lang]'); },
-  kakao() { S.provider = 'kakao'; go('kind'); },
-  google() { S.provider = 'google'; go('kind'); },
-  apple() { S.provider = 'apple'; go('kind'); },
+  kakao() { S.provider = 'kakao'; go(S.ready ? 'home' : 'kind'); },
+  google() { S.provider = 'google'; go(S.ready ? 'home' : 'kind'); },
+  apple() { S.provider = 'apple'; go(S.ready ? 'home' : 'kind'); },
   next() {
     const n = ORDER[ORDER.indexOf(S.at) + 1];
     if (S.at === 'when') S.off = false;
-    if (editing && S.at !== 'intro' && !(S.at === 'when' && !S.alarm)) { editing = false; go('done'); } else go(n);
+    if (editing && S.at !== 'intro' && !(S.at === 'when' && !S.alarm)) { const to = editing; editing = ''; go(to); } else go(n);
   },
-  silent() { S.off = true; const to = editing ? 'done' : 'you'; editing = false; go(to); },
+  silent() { S.off = true; const to = editing || 'you'; editing = ''; go(to); },
   own() { S.own = true; if ([1, 3, 5].includes(S.minutes)) S.minutes = 10; redraw('[data-a=own]'); view.querySelector('.count').scrollIntoView({ block: 'end' }); },
   less() { S.minutes = Math.max(1, S.minutes - 1); redraw('[data-a=less]'); roll(view.querySelector('.count b'), -1); },
   more() { S.minutes = Math.min(60, S.minutes + 1); redraw('[data-a=more]'); roll(view.querySelector('.count b'), 1); },
   soon() { view.querySelector('.toast')?.remove(); view.insertAdjacentHTML('beforeend', `<p class="toast" role="status">${T.soon}</p>`); setTimeout(() => view.querySelector('.toast')?.remove(), 2200); },
+  home() { S.ready = true; go('home', true); },
+  settings() { go('settings'); },
+  logout() { S.provider = ''; go('login', true); },
   none() {},
 };
 // 로그인: 카드 한 장이 뒤집히며 다른 그림이 된다. 눌러도 뒤집힌다.
@@ -206,7 +241,8 @@ view.addEventListener('click', (e) => {
   else if (d.alarm) { const was = S.alarm; S.alarm = d.alarm; redraw(`[data-alarm=${d.alarm}]`); if (was !== d.alarm) land(view.querySelector('.scene')); }
   else if (d.age) { S.age = S.age === +d.age ? -1 : +d.age; redraw(`[data-age="${d.age}"]`); }
   else if (d.gender) { S.gender = S.gender === d.gender ? '' : d.gender; redraw(`[data-gender=${d.gender}]`); }
-  else if (d.edit) { editing = true; go(d.edit); }
+  else if (d.edit) { editing = S.at; go(d.edit); }
+  else if (d.game) { game = d.game; redraw(); land(view.querySelector('.stage')); view.querySelector('.start').focus({ preventScroll: true }); }
 });
 view.addEventListener('change', (e) => { if (e.target.id === 'time' && e.target.value) { S.time = e.target.value; save(); } });
 
@@ -220,8 +256,8 @@ if (!new URLSearchParams(location.search).has('clean')) {
   panel({
     screens: ORDER,
     state: () => S,
-    jump(at) { editing = false; if (at === 'level' || at === 'done') S.level ||= 4; if (at === 'done' && !S.off) S.alarm ||= 'ring'; go(at); },
+    jump(at) { editing = ''; if (['level', 'done', 'home', 'settings'].includes(at)) S.level ||= 4; if (['done', 'home', 'settings'].includes(at)) { if (!S.off) S.alarm ||= 'ring'; } if (at === 'home' || at === 'settings') { S.ready = true; S.provider ||= T.signs[0]; } go(at); },
     set(k, v) { S[k] = v; save(); if (k === 'lang') redraw(); else paint(S.color, S.mode); },
-    reset() { const { lang, color, mode } = S; editing = false; S = { ...fresh(), lang, color, mode }; go('login'); },
+    reset() { const { lang, color, mode } = S; editing = ''; S = { ...fresh(), lang, color, mode }; go('login'); },
   });
 }

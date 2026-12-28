@@ -40,7 +40,8 @@ export function enter(view, dir) {
   if (!pad) return;
   const list = [...pad.children].flatMap((n) => (n.matches('.stack, .grid') ? [...n.children] : n.matches('.bit, .hero, .scene, .lang, .art') ? [] : [n]));
   list.forEach((n, i) => move(n, [{ opacity: 0, transform: `translateX(${dir * 44}px)` }, { opacity: 1, transform: 'none' }], SOFT, { delay: 60 + Math.min(i, 8) * 42 }));
-  land(pad.querySelector('.hero, .scene'));
+  land(pad.querySelector('.hero, .scene, .stage'));
+  deal(pad.querySelectorAll('.week li'));
   deal(pad.querySelectorAll('.board .tile'));
 }
 
