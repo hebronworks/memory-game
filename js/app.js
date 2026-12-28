@@ -5,6 +5,7 @@ import { TEXT } from './i18n.js';
 import { GOOGLE, APPLE } from './brand.js';
 import { paint } from './color.js';
 import { panel } from './panel.js';
+import { leave, enter, squish, hopTo, pick, roll, deal, countUp, buzz, land } from './motion.js';
 
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
@@ -79,6 +80,7 @@ async function play() {
     const num = S.kind.includes('num') && (!S.kind.some((k) => k !== 'num') || i % 2 === 1);
     const q = makeRound(level, num ? 'num' : 'pic', ITEMS);
     view.innerHTML = `<div class="room"><p class="dots" role="img" aria-label="${T.round(i + 1)}">${STEPS.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</p><h1 tabindex="-1" aria-live="polite">${T.look}</h1><div class="shelf">${shelf(q.shelf)}<div class="drape l"></div><div class="drape r"></div>${pose('stuffed', 'thief')}</div><div class="left"><b></b></div><div class="opts"></div></div><div class="foot"><button class="go plain hold" data-a="none">${T.unsure}</button></div>`;
+    deal(view.querySelectorAll('.cell > *'));
     const box = view.querySelector('.shelf'); const title = view.querySelector('h1');
     view.querySelector('.left b').animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: q.seconds * 1000, fill: 'forwards' });
     await wait(q.seconds * 1000); if (me !== run) return;
@@ -92,7 +94,7 @@ async function play() {
     opts.innerHTML = q.options.map((o, k) => `<button data-o="${k}" style="animation-delay:${k * 0.05}s" ${typeof o === 'number' ? '' : `aria-label="${o}"`}>${face(o)}</button>`).join('');
     none.classList.remove('hold');
     const got = await new Promise((ok) => {
-      opts.onclick = (e) => { const b = e.target.closest('button'); if (b) { b.classList.add('on'); ok(q.options[b.dataset.o]); } };
+      opts.onclick = (e) => { const b = e.target.closest('button'); if (b) { b.classList.add('on'); opts.classList.add('done'); pick(b); buzz(); ok(q.options[b.dataset.o]); } };
       none.onclick = () => ok(null);
     });
     if (me !== run) return;
@@ -117,22 +119,32 @@ function render() {
   if (!trail.children.length) trail.innerHTML = `<b class="fill"></b><img class="goal" src="${url('tree')}" alt="">${pose('face-base', 'me')}`;
   trail.ariaLabel = T.stop(now + 1, STOPS.length);
   trail.querySelector('.fill').style.width = `${(Math.max(0, now) / STOPS.length) * 100}%`;
-  trail.querySelector('.me').style.left = `${(Math.max(0, now) / STOPS.length) * 100}%`;
+  const me = trail.querySelector('.me'); const spot = `${(Math.max(0, now) / STOPS.length) * 100}%`;
+  if (me.style.left && me.style.left !== spot) hopTo(me);
+  me.style.left = spot;
   const h = screens[S.at]();
   if (h) view.innerHTML = h;
 }
+// 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서 들어온다
+function show(from) {
+  const dir = ORDER.indexOf(S.at) < ORDER.indexOf(from) ? -1 : 1;
+  leave(view, dir); render(); enter(view, dir);
+  if (S.at === 'level') countUp(view.querySelector('.lv'), S.level, (n) => `${T.level} ${n}`, sfx.count);
+}
 function go(at, replace = false) {
+  const from = S.at;
   run++; S.at = at; save();
   history[replace ? 'replaceState' : 'pushState']({ at }, '');
-  render(); view.querySelector('h1')?.focus({ preventScroll: true });
+  show(from); view.querySelector('h1')?.focus({ preventScroll: true });
 }
 // 같은 화면 안에서 고른 것만 바뀔 때: 스크롤과 초점을 그대로 둔다
 function redraw(sel) {
   save(); const y = view.querySelector('.pad')?.scrollTop || 0; render();
-  const p = view.querySelector('.pad'); if (p) { p.style.animation = 'none'; p.scrollTop = y; }
-  if (sel) view.querySelector(sel)?.focus({ preventScroll: true });
+  const p = view.querySelector('.pad'); if (p) p.scrollTop = y;
+  const el = sel && view.querySelector(sel);
+  if (el) { el.focus({ preventScroll: true }); if (el.matches('.on')) pick(el); }
 }
-addEventListener('popstate', (e) => { run++; S.at = e.state?.at || 'login'; if (S.at === 'test') S.at = 'intro'; editing = false; save(); render(); });
+addEventListener('popstate', (e) => { const from = S.at; run++; S.at = e.state?.at || 'login'; if (S.at === 'test') S.at = 'intro'; editing = false; save(); show(from); });
 addEventListener('pointerdown', unlock, { once: true });
 $('#back').onclick = () => { if (S.at === 'kind') go('login', true); else if (editing) { editing = false; go('done', true); } else { const i = ORDER.indexOf(S.at); go(S.at === 'minutes' ? 'intro' : S.at === 'you' && S.off ? 'when' : ORDER[i - 1] === 'test' ? 'intro' : ORDER[i - 1], true); } };
 
@@ -147,21 +159,31 @@ const acts = {
   },
   silent() { S.off = true; const to = editing ? 'done' : 'you'; editing = false; go(to); },
   own() { S.own = true; if ([1, 3, 5].includes(S.minutes)) S.minutes = 10; redraw('[data-a=own]'); view.querySelector('.count').scrollIntoView({ block: 'end' }); },
-  less() { S.minutes = Math.max(1, S.minutes - 1); redraw('[data-a=less]'); },
-  more() { S.minutes = Math.min(60, S.minutes + 1); redraw('[data-a=more]'); },
+  less() { S.minutes = Math.max(1, S.minutes - 1); redraw('[data-a=less]'); roll(view.querySelector('.count b'), -1); },
+  more() { S.minutes = Math.min(60, S.minutes + 1); redraw('[data-a=more]'); roll(view.querySelector('.count b'), 1); },
   soon() { view.querySelector('.toast')?.remove(); view.insertAdjacentHTML('beforeend', `<p class="toast" role="status">${T.soon}</p>`); setTimeout(() => view.querySelector('.toast')?.remove(), 2200); },
   none() {},
 };
+// 다람쥐를 누르면 출렁이며 잠깐 다른 표정을 짓는다
+const REACT = { hello: 'hop', puzzled: 'cheer', hop: 'cheer', trophy: 'hop' };
+function tickle(el) {
+  const was = el.dataset.pose; const to = REACT[was];
+  squish(el); sfx.squeak(); buzz();
+  if (!to || el.dataset.busy) return;
+  el.dataset.busy = 1; el.src = `squirrel/${to}.webp`;
+  setTimeout(() => { el.src = `squirrel/${was}.webp`; delete el.dataset.busy; squish(el); }, 1100);
+}
 view.addEventListener('click', (e) => {
+  if (e.target.matches('.hero, .scene, .art img')) return tickle(e.target);
   const b = e.target.closest('button'); if (!b || b.disabled) return;
-  const d = b.dataset;
+  const d = b.dataset; buzz();
   if (d.o === undefined && d.a !== 'none') (d.a === 'next' ? sfx.next : d.alarm ? sfx[d.alarm] : sfx.tap)();
   if (d.a) acts[d.a]();
   else if (d.kind) { S.kind = S.kind.includes(d.kind) ? S.kind.filter((k) => k !== d.kind) : [...S.kind, d.kind]; redraw(`[data-kind=${d.kind}]`); }
   else if (d.min) { S.minutes = +d.min; S.own = false; redraw(`[data-min="${d.min}"]`); }
   else if (d.when) { S.when = d.when; if (TIMES[d.when]) { S.time = TIMES[d.when]; S.days = [1, 1, 1, 1, 1, 1, 1]; } redraw(`[data-when=${d.when}]`); if (d.when === 'own') view.querySelector('.days').scrollIntoView({ block: 'end' }); }
   else if (d.day) { const i = +d.day; if (!(S.days[i] && S.days.filter(Boolean).length === 1)) S.days[i] = S.days[i] ? 0 : 1; redraw(`[data-day="${i}"]`); }
-  else if (d.alarm) { S.alarm = d.alarm; redraw(`[data-alarm=${d.alarm}]`); }
+  else if (d.alarm) { const was = S.alarm; S.alarm = d.alarm; redraw(`[data-alarm=${d.alarm}]`); if (was !== d.alarm) land(view.querySelector('.scene')); }
   else if (d.age) { S.age = S.age === +d.age ? -1 : +d.age; redraw(`[data-age="${d.age}"]`); }
   else if (d.gender) { S.gender = S.gender === d.gender ? '' : d.gender; redraw(`[data-gender=${d.gender}]`); }
   else if (d.edit) { editing = true; go(d.edit); }
@@ -172,7 +194,7 @@ if (S.at === 'test') S.at = 'intro';
 history.replaceState({ at: S.at }, '');
 paint(S.color, S.mode);
 preload();
-render();
+render(); enter(view, 1);
 
 /* 오른쪽 검토용 패널. 주소 끝에 ?clean 을 붙이면 숨긴다. */
 if (!new URLSearchParams(location.search).has('clean')) {

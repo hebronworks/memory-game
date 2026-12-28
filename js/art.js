@@ -26,8 +26,8 @@ const S = {
 };
 
 // 다람쥐 그림: squirrel 폴더의 파일 이름과 같다
-const POSES = ['hello', 'puzzled', 'stuffed', 'hop', 'trophy', 'bell', 'blanket', 'face-base', 'face-happy'];
-export const pose = (n, cls = '') => `<img src="squirrel/${n}.webp" alt="" class="${cls}" draggable="false">`;
+const POSES = ['hello', 'puzzled', 'stuffed', 'hop', 'trophy', 'bell', 'blanket', 'cheer', 'face-base', 'face-happy'];
+export const pose = (n, cls = '') => `<img src="squirrel/${n}.webp" alt="" class="p-${n} ${cls}" data-pose="${n}" draggable="false">`;
 export const preload = () => POSES.forEach((n) => { new Image().src = `squirrel/${n}.webp`; });
 
 export const ITEMS = ['apple', 'fish', 'bread', 'grape', 'carrot', 'milk', 'banana', 'cheese', 'mushroom', 'egg', 'melon', 'pear', 'donut', 'icecream', 'strawberry', 'key'];

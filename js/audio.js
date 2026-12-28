@@ -23,6 +23,7 @@ function tone(f, { len = 0.12, type = 'triangle', vol = 0.14, wait = 0, to = 0 }
 }
 export const sfx = {
   tap: () => tone(660, { len: 0.07, vol: 0.08 }),
+  count: (n) => tone(420 + n * 55, { len: 0.06, vol: 0.07 }),
   next: () => { tone(523); tone(784, { wait: 0.07, len: 0.18 }); },
   squeak: () => [0, 0.09, 0.18].forEach((w) => tone(1300, { to: 1750, wait: w, len: 0.07, vol: 0.07 })),
   ring: () => [0, 0.16, 0.32].forEach((w) => tone(988, { wait: w, len: 0.14 })),

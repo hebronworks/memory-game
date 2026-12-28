@@ -35,12 +35,11 @@ img { display: block; }
 #trail .goal { left: 100%; width: 40px; top: -20px; }
 
 #view { isolation: isolate; flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.pad { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 12px; display: flex; flex-direction: column; gap: 20px; animation: in .25s ease-out; }
+.pad { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 12px; display: flex; flex-direction: column; gap: 20px; overflow-x: hidden; }
 .pad > * { flex-shrink: 0; }
 @keyframes in { from { opacity: 0; transform: translateY(10px); } }
 .mid { justify-content: safe center; text-align: center; align-items: center; }
-.hero { width: min(250px, 34vh); height: min(250px, 34vh); object-fit: contain; animation: arrive .5s cubic-bezier(.3, 1.7, .5, 1); }
-@keyframes arrive { from { transform: scale(.7) translateY(20px); } }
+.hero { width: min(250px, 34vh); height: min(250px, 34vh); object-fit: contain; cursor: pointer; }
 .foot { flex: none; padding: 10px 24px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 6px; }
 
 /* 눌리는 버튼 */
@@ -59,8 +58,7 @@ img { display: block; }
 .login { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .login .art { flex: 1; min-height: 120px; width: 100%; padding: calc(48px + env(safe-area-inset-top)) 24px 8px; }
 .login .art { display: grid; place-items: center; background: radial-gradient(circle closest-side, var(--soft) 96%, transparent 97%) center / min(320px, 86%) auto no-repeat; }
-.login .art img { width: min(270px, 74%); max-height: 100%; object-fit: contain; animation: sway 3.2s ease-in-out infinite; transform-origin: 50% 95%; }
-@keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.login .art img { width: min(270px, 74%); max-height: 100%; object-fit: contain; cursor: pointer; }
 .logo { font-size: 50px; font-weight: 950; color: var(--cink); letter-spacing: -.045em; line-height: 1.1; }
 .login .sub { margin: 6px 0 12px; }
 .login .foot { width: 100%; gap: 8px; }
@@ -74,8 +72,6 @@ img { display: block; }
 .card.on, .row.on, .chips button.on { background: var(--soft); box-shadow: inset 0 0 0 3px var(--c), 0 4px 0 var(--c); color: var(--cink); }
 .card { position: relative; border-radius: 24px; padding: 20px 10px 16px; display: grid; justify-items: center; gap: 10px; font-size: 21px; font-weight: 800; }
 .card img { width: 84px; height: 84px; }
-.on img { animation: hop .4s; }
-@keyframes hop { 40% { transform: translateY(-10px) rotate(-6deg); } }
 .tick { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--c); display: none; place-items: center; }
 .on > .tick { display: grid; }
 .tick svg { width: 16px; stroke: var(--on); }
@@ -101,7 +97,8 @@ img { display: block; }
 .time { width: 100%; min-height: 62px; border: 2px solid var(--line); border-radius: 18px; background: var(--bg); font-size: 26px; font-weight: 850; padding: 0 18px; }
 .warn { background: var(--soft); border-radius: 16px; padding: 14px 18px; }
 .scene { height: 180px; width: 180px; object-fit: contain; align-self: center; }
-.shake { animation: buzz .45s ease-in-out infinite; transform-origin: 50% 90%; }
+.scene { cursor: pointer; }
+.shake { animation: buzz 1.5s ease-in-out infinite; }
 .lv { background: var(--c); color: var(--on); border-radius: 16px; padding: 8px 22px; font-size: 26px; font-weight: 900; margin-top: -8px; }
 
 /* 레벨 테스트 */
@@ -117,7 +114,7 @@ img { display: block; }
 .drape { position: absolute; top: 0; bottom: 0; width: 51%; background: var(--c); transition: transform .42s cubic-bezier(.5, 0, .3, 1); }
 .drape.l { left: 0; transform: translateX(-101%); } .drape.r { right: 0; transform: translateX(101%); }
 .shut .drape { transform: none; }
-.thief { position: absolute; left: 50%; bottom: 0; width: 76%; max-width: 270px; transform: translate(-50%, 104%); }
+.thief { transform-origin: 50% 100%; position: absolute; left: 50%; bottom: 0; width: 76%; max-width: 270px; transform: translate(-50%, 104%); }
 .shut .thief { animation: hide 1.15s .4s ease-in-out both; }
 @keyframes hide { 0%, 100% { transform: translate(-50%, 104%); } 28%, 74% { transform: translate(-50%, 4%); } 40% { transform: translate(-50%, 4%) rotate(-7deg); } 52% { transform: translate(-50%, 4%) rotate(7deg); } 64% { transform: translate(-50%, 4%) rotate(-7deg); } }
 .left { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; flex: none; }
@@ -137,7 +134,23 @@ img { display: block; }
 .bit { position: absolute; top: -40px; width: 30px; height: 30px; z-index: -1; animation: fall 2.1s ease-in both; pointer-events: none; }
 @keyframes fall { to { transform: translateY(960px) rotate(400deg); } }
 .toast { position: absolute; left: 24px; right: 24px; bottom: 110px; background: light-dark(#33271f, #fbf6f1); color: light-dark(#fff, #33271f); border-radius: 18px; padding: 16px; text-align: center; animation: in .2s; }
-@keyframes buzz { 25% { transform: rotate(-3.5deg); } 75% { transform: rotate(3.5deg); } }
+@keyframes buzz { 0%, 48%, 100% { transform: none; } 6%, 18%, 30%, 42% { transform: rotate(-4deg); } 12%, 24%, 36% { transform: rotate(4deg); } }
+
+/* 가만히 있을 때도 살아 있는 다람쥐 */
+.hero, .scene, .art img { transform-origin: 50% 96%; }
+.p-hello { animation: sway 2.8s ease-in-out infinite; }
+.p-puzzled { animation: tilt 3.6s ease-in-out infinite; }
+.p-hop { animation: jump 1.05s infinite; }
+.p-trophy { animation: proud 2.6s ease-in-out infinite; }
+.p-blanket { animation: breathe 3.8s ease-in-out infinite; }
+.p-face-happy.scene { animation: nod 2.4s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes tilt { 0%, 30%, 100% { transform: rotate(-3deg); } 45%, 80% { transform: rotate(6deg); } }
+@keyframes jump { 0%, 100% { transform: scale(1.07, .91); animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 45% { transform: translateY(-9%) scale(.97, 1.04); animation-timing-function: cubic-bezier(.6, 0, .8, .4); } }
+@keyframes proud { 0%, 100% { transform: scale(1.02, .98); } 50% { transform: translateY(-2%) scale(.99, 1.02) rotate(-2deg); } }
+@keyframes breathe { 0%, 100% { transform: scale(1.025, .975); } 50% { transform: scale(.985, 1.02); } }
+@keyframes nod { 0%, 100% { transform: none; } 50% { transform: translateY(3%) scale(1.03, .96); } }
+.opts.done button:not(.on) { opacity: .35; transition: opacity .2s; }
 
 /* 검토용 패널 */
 #panel { position: fixed; z-index: 5; right: 0; top: 0; bottom: 0; width: 280px; transform: translateX(100%); transition: transform .25s; background: light-dark(#fff, #2a2420); box-shadow: -2px 0 0 var(--line); font-size: 16px; }

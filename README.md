@@ -25,6 +25,7 @@ npm test    # 레벨 테스트 계산 확인
 | `js/level.js` | 시작 레벨을 찾는 계산과 문제 만들기 |
 | `squirrel/` | 다람쥐 그림 16개. 쓰는 곳은 [목록 페이지](https://hebronworks.github.io/memory-game/squirrel.html) 참고 |
 | `js/art.js` | 물건 그림 |
+| `js/motion.js` | 스프링 모션: 화면 전환, 고르기, 다람쥐 반응 |
 | `js/color.js` | 강조 색 하나로 전체 색 만들기 |
 | `js/panel.js` | 검토용 패널 |
 | `js/brand.js` | 로그인 버튼 아이콘(임시) |
