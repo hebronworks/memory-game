@@ -8,11 +8,11 @@ import { panel } from './panel.js';
 
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
-const KEY = 'dotorio-onboarding-2';
+const KEY = 'dotorio-onboarding-3';
 const ORDER = ['login', 'kind', 'intro', 'test', 'level', 'minutes', 'when', 'alarm', 'you', 'done'];
 const STOPS = ['kind', 'intro', 'minutes', 'when', 'alarm', 'you']; // 위쪽 길에 보이는 여섯 정거장
 const stopOf = { test: 'intro', level: 'intro' };
-const fresh = () => ({ at: 'login', lang: /^ko/i.test(navigator.language) ? 'ko' : 'en', provider: '', kind: ['pic'], level: 0, minutes: 3, own: false, when: 'am', time: '09:00', days: [1, 1, 1, 1, 1, 1, 1], off: false, alarm: '', age: -1, gender: '', color: '#cc4208', mode: '' });
+const fresh = () => ({ at: 'login', lang: /^ko/i.test(navigator.language) ? 'ko' : 'en', provider: '', kind: ['pic'], level: 0, minutes: 3, own: false, when: 'am', time: '09:00', days: [1, 1, 1, 1, 1, 1, 1], off: false, alarm: '', age: -1, gender: '', color: '#6741d9', mode: '' });
 const TIMES = { am: '09:00', noon: '12:30', pm: '19:00' };
 
 let S = fresh();
