@@ -23,7 +23,8 @@ npm test    # 레벨 테스트 계산 확인
 | `js/app.js` | 화면과 이동. 순서는 `ORDER` 에서 바꾼다 |
 | `js/i18n.js` | 영어, 한국어 문구. 언어를 추가하는 곳 |
 | `js/level.js` | 시작 레벨을 찾는 계산과 문제 만들기 |
-| `js/art.js` | 직접 그린 그림 |
+| `squirrel/` | 다람쥐 그림 16개. 쓰는 곳은 [목록 페이지](https://hebronworks.github.io/memory-game/squirrel.html) 참고 |
+| `js/art.js` | 물건 그림 |
 | `js/color.js` | 강조 색 하나로 전체 색 만들기 |
 | `js/panel.js` | 검토용 패널 |
 | `js/brand.js` | 로그인 버튼 아이콘(임시) |

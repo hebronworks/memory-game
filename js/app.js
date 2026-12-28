@@ -1,4 +1,4 @@
-import { ITEMS, img, put, url } from './art.js';
+import { ITEMS, img, pose, preload, url } from './art.js';
 import { sfx, unlock } from './audio.js';
 import { START, STEPS, nextLevel, makeRound } from './level.js';
 import { TEXT } from './i18n.js';
@@ -30,23 +30,19 @@ const head = (t, s = '') => `<div><h1 tabindex="-1">${t}</h1>${s ? `<p class="su
 const clock = (t) => { const [h, m] = t.split(':'); return new Date(2020, 0, 1, h, m).toLocaleTimeString(S.lang === 'ko' ? 'ko-KR' : 'en-US', { hour: 'numeric', minute: '2-digit' }); };
 const dayName = (i, w = 'narrow') => new Date(2024, 0, 1 + i).toLocaleDateString(S.lang === 'ko' ? 'ko-KR' : 'en-US', { weekday: w });
 
-/* 장면 그림 */
-const loginArt = () => `<svg viewBox="0 0 360 340" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><circle cx="180" cy="176" r="150" class="tint"/>${put('squirrel', 62, 46, 252)}</svg>`;
-const bellArt = () => `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${S.alarm === 'ring' ? '<g class="waves" fill="none" stroke-width="8" stroke-linecap="round"><path d="M72 40q-20 34 0 70M248 40q20 34 0 70"/></g>' : ''}<g class="${S.alarm === 'ring' ? 'buzz' : S.alarm ? 'soft' : ''}">${put('bell', 96, 10, 128)}</g></svg>`;
-
 /* 화면들 */
 const row = (attr, on, body) => `<button class="row ${on ? 'on' : ''}" ${attr} aria-pressed="${!!on}">${body}${tick}</button>`;
 const screens = {
-  login: () => `<div class="login"><button class="lang" data-a="lang">${T.other}</button><div class="art">${loginArt()}</div><h1 class="logo" tabindex="-1">Dotorio</h1><p class="sub">${T.loginSub}</p>
+  login: () => `<div class="login"><button class="lang" data-a="lang">${T.other}</button><div class="art">${pose('hello')}</div><h1 class="logo" tabindex="-1">Dotorio</h1><p class="sub">${T.loginSub}</p>
     <div class="foot"><button class="sign g" data-a="google">${GOOGLE}${T.google}</button><button class="sign a" data-a="apple">${APPLE}${T.apple}</button><small>${T.loginNote}</small></div></div>`,
 
   kind: () => `<div class="pad">${head(T.kindTitle)}<div class="grid">${[['pic', 'strawberry'], ['num', ''], ['path', 'trail'], ['beat', 'note']].map(([k, a]) => `<button class="card ${S.kind.includes(k) ? 'on' : ''}" data-kind="${k}" aria-pressed="${S.kind.includes(k)}">${a ? img(a) : `<img alt="" src="${numArt}">`}${T.kinds[k]}${tick}</button>`).join('')}</div></div>${foot(S.kind.length ? T.next : T.kindCta, { off: !S.kind.length })}`,
 
-  intro: () => `<div class="pad mid">${img('squirrel', 'hero')}${head(T.introTitle, T.introSub)}</div>${foot(T.introCta)}`,
+  intro: () => `<div class="pad mid">${pose('puzzled', 'hero')}${head(T.introTitle, T.introSub)}</div>${foot(T.introCta)}`,
 
   test: () => { play(); return ''; },
 
-  level: () => `<div class="pad mid">${img('squirrel', 'hero')}<p class="lv">${T.level} ${S.level}</p>${head(T.overTitle, T.overSub)}</div>${foot()}`,
+  level: () => `<div class="pad mid">${pose('hop', 'hero')}<p class="lv">${T.level} ${S.level}</p>${head(T.overTitle, T.overSub)}</div>${foot()}`,
 
   minutes: () => `<div class="pad">${head(T.minTitle)}<div class="stack">${[1, 3, 5].map((n) => row(`data-min="${n}"`, !S.own && S.minutes === n, `<span class="nuts">${img('acorn').repeat(Math.ceil(n / 2))}</span><span>${T.min(n)}${n === 3 ? `<em>${T.rec}</em>` : ''}</span>`)).join('')}
     ${S.own ? `<div class="count"><button data-a="less" aria-label="${T.less}">−</button><b aria-live="polite">${T.min(S.minutes)}</b><button data-a="more" aria-label="${T.more}">+</button></div>` : `<button class="link" data-a="own">${T.own}</button>`}</div></div>${foot()}`,
@@ -55,7 +51,7 @@ const screens = {
     ${row('data-when="own"', S.when === 'own', `<span>${T.whenOwn}</span>`)}
     ${S.when === 'own' ? `<input class="time" id="time" type="time" value="${S.time}" aria-label="${T.time}"><div class="chips days" role="group" aria-label="${T.days}">${S.days.map((d, i) => `<button class="${d ? 'on' : ''}" data-day="${i}" aria-pressed="${!!d}" aria-label="${dayName(i, 'long')}">${dayName(i)}</button>`).join('')}</div>` : ''}</div></div>${foot(T.next, { extra: `<button class="link" data-a="silent">${T.whenOff}</button>` })}`,
 
-  alarm: () => `<div class="pad"><div class="scene">${bellArt()}</div>${head(T.alarmTitle)}<div class="stack">${['ring', 'nudge'].map((k) => row(`data-alarm="${k}"`, S.alarm === k, `<span>${T[k]}<small>${T[`${k}D`]}</small></span>`)).join('')}</div></div>${foot(S.alarm ? T.next : T.alarmCta, { off: !S.alarm })}`,
+  alarm: () => `<div class="pad">${pose(S.alarm === 'ring' ? 'bell' : 'face-happy', `scene ${S.alarm === 'ring' ? 'shake' : ''}`)}${head(T.alarmTitle)}<div class="stack">${['ring', 'nudge'].map((k) => row(`data-alarm="${k}"`, S.alarm === k, `<span>${T[k]}<small>${T[`${k}D`]}</small></span>`)).join('')}</div></div>${foot(S.alarm ? T.next : T.alarmCta, { off: !S.alarm })}`,
 
   you: () => `<div class="pad">${head(T.youTitle)}<p class="label">${T.age}</p><div class="chips ages">${T.ages.map((a, i) => `<button class="${S.age === i ? 'on' : ''}" data-age="${i}" aria-pressed="${S.age === i}">${a}</button>`).join('')}</div>${S.age === 0 ? `<p class="warn">${T.young}</p>` : ''}
     <p class="label">${T.gender}</p><div class="chips two">${Object.keys(T.genders).map((g) => `<button class="${S.gender === g ? 'on' : ''}" data-gender="${g}" aria-pressed="${S.gender === g}">${T.genders[g]}</button>`).join('')}</div></div>${foot(S.age >= 0 || S.gender ? T.next : T.skip)}`,
@@ -65,7 +61,7 @@ const screens = {
     const rows = { minutes: T.min(S.minutes), when: S.off ? T.off : `${all ? T.every : S.days.map((d, i) => (d ? dayName(i, 'short') : '')).filter(Boolean).join(' ')} <span class="nb">${clock(S.time)}</span>` };
     if (!S.off && S.alarm) rows.alarm = T.sum[S.alarm];
     const bits = [...Array(14)].map((_, i) => `<i class="bit" style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * 0.09}s">${img('acorn')}</i>`).join('');
-    return `<div class="pad mid">${bits}${img('squirrel', 'hero')}${head(T.doneTitle)}<div class="ticket">${Object.entries(rows).map(([k, v]) => `<button data-edit="${k}"><span>${T.rows[k]}</span><b>${v}</b></button>`).join('')}</div></div>${foot(T.play, { a: 'soon' })}`;
+    return `<div class="pad mid">${bits}${pose(S.off ? 'blanket' : 'trophy', 'hero')}${head(T.doneTitle)}<div class="ticket">${Object.entries(rows).map(([k, v]) => `<button data-edit="${k}"><span>${T.rows[k]}</span><b>${v}</b></button>`).join('')}</div></div>${foot(T.play, { a: 'soon' })}`;
   },
 };
 const numArt = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-9 22 34)"><rect x="4" y="13" width="34" height="42" rx="9" fill="#e8590c"/><text x="21" y="45" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#fff">7</text></g><g transform="rotate(8 44 34)"><rect x="28" y="11" width="33" height="42" rx="9" fill="#ffc342"/><text x="44.500" y="43" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#191f28">3</text></g></svg>')}`;
@@ -82,7 +78,7 @@ async function play() {
     // 그림과 숫자를 모두 골랐으면 번갈아 낸다. 길 찾기와 음악은 그림으로 대신한다.
     const num = S.kind.includes('num') && (!S.kind.some((k) => k !== 'num') || i % 2 === 1);
     const q = makeRound(level, num ? 'num' : 'pic', ITEMS);
-    view.innerHTML = `<div class="room"><p class="dots" role="img" aria-label="${T.round(i + 1)}">${STEPS.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</p><h1 tabindex="-1" aria-live="polite">${T.look}</h1><div class="shelf">${shelf(q.shelf)}<div class="drape l"></div><div class="drape r"></div><img class="thief" src="${url('stuffed')}" alt=""></div><div class="left"><b></b></div><div class="opts"></div></div><div class="foot"><button class="go plain hold" data-a="none">${T.unsure}</button></div>`;
+    view.innerHTML = `<div class="room"><p class="dots" role="img" aria-label="${T.round(i + 1)}">${STEPS.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</p><h1 tabindex="-1" aria-live="polite">${T.look}</h1><div class="shelf">${shelf(q.shelf)}<div class="drape l"></div><div class="drape r"></div>${pose('stuffed', 'thief')}</div><div class="left"><b></b></div><div class="opts"></div></div><div class="foot"><button class="go plain hold" data-a="none">${T.unsure}</button></div>`;
     const box = view.querySelector('.shelf'); const title = view.querySelector('h1');
     view.querySelector('.left b').animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: q.seconds * 1000, fill: 'forwards' });
     await wait(q.seconds * 1000); if (me !== run) return;
@@ -118,7 +114,7 @@ function render() {
   top.hidden = now < 0;
   $('#back').ariaLabel = T.back;
   const trail = $('#trail');
-  if (!trail.children.length) trail.innerHTML = `<b class="fill"></b><img class="goal" src="${url('tree')}" alt=""><img class="me" src="${url('face')}" alt="">`;
+  if (!trail.children.length) trail.innerHTML = `<b class="fill"></b><img class="goal" src="${url('tree')}" alt="">${pose('face-base', 'me')}`;
   trail.ariaLabel = T.stop(now + 1, STOPS.length);
   trail.querySelector('.fill').style.width = `${(Math.max(0, now) / STOPS.length) * 100}%`;
   trail.querySelector('.me').style.left = `${(Math.max(0, now) / STOPS.length) * 100}%`;
@@ -175,6 +171,7 @@ view.addEventListener('change', (e) => { if (e.target.id === 'time' && e.target.
 if (S.at === 'test') S.at = 'intro';
 history.replaceState({ at: S.at }, '');
 paint(S.color, S.mode);
+preload();
 render();
 
 /* 오른쪽 검토용 패널. 주소 끝에 ?clean 을 붙이면 숨긴다. */

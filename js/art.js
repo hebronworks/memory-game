@@ -1,14 +1,7 @@
 // 모든 그림. 64x64 SVG로 직접 그렸다.
-// 다람쥐: 120x120으로 그린 얼굴을 몸 전체, 얼굴만, 볼이 빵빵한 얼굴에서 함께 쓴다
-const face = (full) => `<path d="M25 34C18 14 26 8 32 11s13 9 14 18zM71 34c7-20-1-26-7-23s-13 9-14 18z" fill="#c0662b"/><path d="M29 28c-3-9 0-12 3-11s6 5 7 10zM67 28c3-9 0-12-3-11s-6 5-7 10z" fill="#ffc9a3"/><ellipse cx="48" cy="43" rx="27" ry="23" fill="#dd8440"/><path d="M44 20h8l-1.500 15h-5z" fill="#8a4318"/><path d="M33 24l6-2 1 11-4 1zM63 24l-6-2-1 11 4 1z" fill="#ffe8cc"/>${full
-  ? '<ellipse cx="28" cy="55" rx="18" ry="15" fill="#ffe8cc"/><ellipse cx="68" cy="55" rx="18" ry="15" fill="#ffe8cc"/><ellipse cx="48" cy="54" rx="13" ry="10" fill="#ffe8cc"/><path d="M42 57q6-3 12 0" stroke="#8a4318" stroke-width="2.600" fill="none" stroke-linecap="round"/>'
-  : '<ellipse cx="37" cy="53" rx="13" ry="10.500" fill="#ffe8cc"/><ellipse cx="59" cy="53" rx="13" ry="10.500" fill="#ffe8cc"/><path d="M44.500 57h7v5q-3.500 2-7 0z" fill="#fff"/><path d="M39 55q5 5 9 0 4 5 9 0" stroke="#8a4318" stroke-width="2.600" fill="none" stroke-linecap="round"/>'}<circle cx="35" cy="41" r="5" fill="#2b1a10"/><circle cx="61" cy="41" r="5" fill="#2b1a10"/><circle cx="36.800" cy="39.200" r="1.700" fill="#fff"/><circle cx="62.800" cy="39.200" r="1.700" fill="#fff"/><ellipse cx="48" cy="48.500" rx="4" ry="2.900" fill="#6b2f10"/><ellipse cx="25" cy="49" rx="4.500" ry="3" fill="#f79a76" opacity="${full ? 0 : 0.8}"/><ellipse cx="71" cy="49" rx="4.500" ry="3" fill="#f79a76" opacity="${full ? 0 : 0.8}"/>`;
 const nut = `<path d="M15 26h34c1 15-6 25-17 33C21 51 14 41 15 26z" fill="#e39a4a"/><path d="M40 26h9c1 15-6 25-17 33 8-11 10-21 8-33z" fill="#c67a2c"/><path d="M10 27c-1-12 10-19 22-19s23 7 22 19c0 3-44 3-44 0z" fill="#8a4f24"/><path d="M41 10c8 3 14 9 13 17 0 1.500-7 2-14 2 4-7 4-13 1-19z" fill="#6f3c18"/><path d="M32 9c0-4 1-6 4-8" stroke="#6f3c18" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M21 33c0 6 2 10 5 14" stroke="#ffd7a3" stroke-width="3.500" fill="none" stroke-linecap="round"/>`;
 
 const S = {
-  squirrel: `<g transform="scale(.533)"><path d="M66 107c30 6 51-14 50-45C115 32 97 14 80 19 64 24 62 42 74 49c-2-11 7-15 13-8 8 11-2 32-21 40z" fill="#c0662b"/><path d="M78 100c20-4 29-20 27-40-2-18-12-30-23-30" stroke="#e9a066" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="51" cy="84" rx="26" ry="27" fill="#dd8440"/><ellipse cx="47" cy="88" rx="17" ry="20" fill="#ffe8cc"/><ellipse cx="35" cy="109" rx="13" ry="6.500" fill="#a85522"/><ellipse cx="65" cy="109" rx="13" ry="6.500" fill="#a85522"/>${face(0)}<g transform="translate(30 68) scale(.55)">${nut}</g><ellipse cx="33" cy="84" rx="6.500" ry="5.500" fill="#c0662b"/><ellipse cx="62" cy="84" rx="6.500" ry="5.500" fill="#c0662b"/></g>`,
-  face: `<g transform="translate(-16 -5)">${face(0)}</g>`,
-  stuffed: `<g transform="translate(-6.500 -3) scale(.8)">${face(1)}</g>`,
   acorn: nut,
   tree: `<path d="M26 34h13l4 27H21z" fill="#8a5a33"/><path d="M35 34h4l4 27H34z" fill="#6f4526"/><circle cx="32" cy="17" r="15" fill="#37a85a"/><circle cx="17" cy="27" r="12" fill="#37a85a"/><circle cx="47" cy="27" r="12" fill="#2b8a48"/><circle cx="32" cy="30" r="12" fill="#2f9650"/><ellipse cx="32" cy="47" rx="5" ry="6" fill="#3a2212"/>`,
   apple: `<path d="M32 20C22 12 8 18 9 34c1 15 12 24 23 19 11 5 22-4 23-19 1-16-13-22-23-14z" fill="#f04452"/><path d="M46 19c8 5 8 26-8 34 9 1 16-8 17-19 1-9-4-14-9-15z" fill="#bc1b2a"/><path d="M32 21c0-7 2-11 5-14" stroke="#6b4423" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M36 13c5-7 12-6 15-4-4 6-10 7-15 4z" fill="#02a262"/><path d="M16 30c1-5 4-7 7-7" stroke="#feafb4" stroke-width="4" fill="none" stroke-linecap="round"/>`,
@@ -32,9 +25,11 @@ const S = {
   trail: `<rect x="4" y="4" width="17" height="17" rx="5" fill="#76e4b8"/><rect x="24" y="4" width="17" height="17" rx="5" fill="#d1d6db"/><rect x="44" y="4" width="17" height="17" rx="5" fill="#d1d6db"/><rect x="4" y="24" width="17" height="17" rx="5" fill="#76e4b8"/><rect x="24" y="24" width="17" height="17" rx="5" fill="#76e4b8"/><rect x="44" y="24" width="17" height="17" rx="5" fill="#76e4b8"/><rect x="4" y="44" width="17" height="17" rx="5" fill="#d1d6db"/><rect x="24" y="44" width="17" height="17" rx="5" fill="#d1d6db"/><rect x="44" y="44" width="17" height="17" rx="5" fill="#03b26c"/><path d="M12 12v20h41v20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 7"/>`,
 };
 
+// 다람쥐 그림: squirrel 폴더의 파일 이름과 같다
+const POSES = ['hello', 'puzzled', 'stuffed', 'hop', 'trophy', 'bell', 'blanket', 'face-base', 'face-happy'];
+export const pose = (n, cls = '') => `<img src="squirrel/${n}.webp" alt="" class="${cls}" draggable="false">`;
+export const preload = () => POSES.forEach((n) => { new Image().src = `squirrel/${n}.webp`; });
+
 export const ITEMS = ['apple', 'fish', 'bread', 'grape', 'carrot', 'milk', 'banana', 'cheese', 'mushroom', 'egg', 'melon', 'pear', 'donut', 'icecream', 'strawberry', 'key'];
 export const url = (n) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${S[n]}</svg>`)}`;
 export const img = (n, cls = '') => `<img src="${url(n)}" alt="" class="${cls}" draggable="false">`;
-
-// 다른 SVG 장면 안에 그림을 놓는다
-export const put = (n, x, y, size, attr = '') => `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 64 64" ${attr}>${S[n]}</svg>`;
