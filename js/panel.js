@@ -17,7 +17,7 @@ export function panel(app) {
     body.innerHTML = `<h2>화면</h2><nav>${app.screens.map((id, i) => `<button data-go="${id}" ${s.at === id ? 'aria-current="true"' : ''}><span>${i + 1}</span>${NAMES[id]}</button>`).join('')}</nav>
       <h2>강조 색</h2><div class="dots-c">${COLORS.map(([c, n]) => `<button data-k="color" data-v="${c}" style="--d:${c}" aria-label="${n}" title="${n}" aria-pressed="${s.color === c}"></button>`).join('')}<label title="직접 고르기"><input type="color" id="own-color" value="${s.color}" aria-label="색 직접 고르기"></label></div>
       <h2>언어</h2>${seg('lang', [['ko', '한국어'], ['en', 'English']])}<h2>밝기</h2>${seg('mode', [['', '자동'], ['light', '밝게'], ['dark', '어둡게']])}
-      <button class="reset" data-reset>처음부터 다시</button>`;
+      <button class="reset" data-reset>처음부터 다시</button><p class="memo">테스트 버전이라 로그인 버튼을 눌러도 계정은 만들어지지 않아요.</p>`;
   };
   open.onclick = () => show(!el.classList.contains('open'));
   body.addEventListener('click', (e) => {

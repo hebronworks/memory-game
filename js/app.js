@@ -34,8 +34,8 @@ const dayName = (i, w = 'narrow') => new Date(2024, 0, 1 + i).toLocaleDateString
 /* 화면들 */
 const row = (attr, on, body) => `<button class="row ${on ? 'on' : ''}" ${attr} aria-pressed="${!!on}">${body}${tick}</button>`;
 const screens = {
-  login: () => `<div class="login"><button class="lang" data-a="lang">${T.other}</button><div class="art"><div class="board" aria-hidden="true">${BOARD.map((v, i) => tile(v, i)).join('')}</div></div><h1 class="logo" tabindex="-1">Dotorio</h1><p class="sub">${T.loginSub}</p>
-    <div class="foot"><button class="sign g" data-a="google">${GOOGLE}${T.google}</button><button class="sign a" data-a="apple">${APPLE}${T.apple}</button><small>${T.loginNote}</small></div></div>`,
+  login: () => `<div class="login"><button class="lang" data-a="lang">${T.other}</button><div class="art"><div class="board" aria-hidden="true">${tile('strawberry')}</div></div><h1 class="logo" tabindex="-1">Dotorio</h1><p class="sub">${T.loginSub}</p>
+    <div class="foot"><button class="sign g" data-a="google">${GOOGLE}${T.google}</button><button class="sign a" data-a="apple">${APPLE}${T.apple}</button></div></div>`,
 
   kind: () => `<div class="pad">${head(T.kindTitle)}<div class="grid">${[['pic', 'strawberry'], ['num', ''], ['path', 'trail'], ['beat', 'note']].map(([k, a]) => `<button class="card ${S.kind.includes(k) ? 'on' : ''}" data-kind="${k}" aria-pressed="${S.kind.includes(k)}">${a ? img(a) : `<img alt="" src="${numArt}">`}${T.kinds[k]}${tick}</button>`).join('')}</div></div>${foot(S.kind.length ? T.next : T.kindCta, { off: !S.kind.length })}`,
 
@@ -69,7 +69,6 @@ const numArt = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.
 
 /* 카드: 이 앱의 얼굴. 로그인, 안내, 레벨 테스트에 모두 같은 카드를 쓴다 */
 const cols = (n) => (n <= 4 ? 2 : n <= 9 ? 3 : 4);
-const BOARD = ['strawberry', 'fish', 'donut', 'carrot', 'icecream', 'grape', 'bread', 'melon', 'key'];
 const TRIO = ['fish', 'strawberry', 'donut'];
 const CONFETTI = ['var(--c)', '#ffc342', '#30b6b6', '#fb8890', '#02a262'];
 const face = (v) => (typeof v === 'number' ? `<b>${v}</b>` : v ? img(v) : '');
@@ -166,7 +165,7 @@ const acts = {
   soon() { view.querySelector('.toast')?.remove(); view.insertAdjacentHTML('beforeend', `<p class="toast" role="status">${T.soon}</p>`); setTimeout(() => view.querySelector('.toast')?.remove(), 2200); },
   none() {},
 };
-// 로그인: 카드가 하나씩 뒤집혀 다른 그림이 된다. 눌러도 뒤집힌다.
+// 로그인: 카드 한 장이 뒤집히며 다른 그림이 된다. 눌러도 뒤집힌다.
 async function swap(t) {
   if (t.classList.contains('down')) return;
   t.classList.add('down'); await wait(620);
@@ -190,7 +189,7 @@ async function demo() {
   const trio = view.querySelector('.trio'); const board = view.querySelector('.board');
   if (calm.matches) { if (trio) { const m = trio.children[1].querySelector('.front'); m.classList.add('gone'); m.innerHTML = '<b>?</b>'; } return; }
   if (trio) vanish(trio);
-  for (let i = 0; board; i++) { await wait(1500); if (!board.isConnected) return; swap(board.children[(i * 5 + 4) % 9]); }
+  while (board) { await wait(2000); if (!board.isConnected) return; swap(board.children[0]); }
 }
 view.addEventListener('click', (e) => {
   const t = e.target.closest('.board .tile'); if (t) { sfx.flip(); buzz(); return swap(t); }
