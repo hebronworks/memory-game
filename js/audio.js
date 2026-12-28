@@ -25,7 +25,7 @@ export const sfx = {
   tap: () => tone(660, { len: 0.07, vol: 0.08 }),
   count: (n) => tone(420 + n * 55, { len: 0.06, vol: 0.07 }),
   next: () => { tone(523); tone(784, { wait: 0.07, len: 0.18 }); },
-  squeak: () => [0, 0.09, 0.18].forEach((w) => tone(1300, { to: 1750, wait: w, len: 0.07, vol: 0.07 })),
+  flip: () => [0, 0.06, 0.12].forEach((w, i) => tone(300 + i * 60, { to: 520 + i * 60, wait: w, len: 0.07, vol: 0.08 })),
   ring: () => [0, 0.16, 0.32].forEach((w) => tone(988, { wait: w, len: 0.14 })),
   nudge: () => tone(784, { len: 0.35 }),
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, { wait: i * 0.1, len: 0.28 })),

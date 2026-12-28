@@ -1,11 +1,11 @@
-import { ITEMS, img, pose, preload, url } from './art.js';
+import { ITEMS, img } from './art.js';
 import { sfx, unlock } from './audio.js';
 import { START, STEPS, nextLevel, makeRound } from './level.js';
 import { TEXT } from './i18n.js';
 import { GOOGLE, APPLE } from './brand.js';
 import { paint } from './color.js';
 import { panel } from './panel.js';
-import { leave, enter, squish, hopTo, pick, roll, deal, countUp, buzz, land } from './motion.js';
+import { calm, leave, enter, pick, roll, deal, countUp, buzz, land } from './motion.js';
 
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
@@ -34,25 +34,25 @@ const dayName = (i, w = 'narrow') => new Date(2024, 0, 1 + i).toLocaleDateString
 /* 화면들 */
 const row = (attr, on, body) => `<button class="row ${on ? 'on' : ''}" ${attr} aria-pressed="${!!on}">${body}${tick}</button>`;
 const screens = {
-  login: () => `<div class="login"><button class="lang" data-a="lang">${T.other}</button><div class="art">${pose('hello')}</div><h1 class="logo" tabindex="-1">Dotorio</h1><p class="sub">${T.loginSub}</p>
+  login: () => `<div class="login"><button class="lang" data-a="lang">${T.other}</button><div class="art"><div class="board" aria-hidden="true">${BOARD.map((v, i) => tile(v, i)).join('')}</div></div><h1 class="logo" tabindex="-1">Dotorio</h1><p class="sub">${T.loginSub}</p>
     <div class="foot"><button class="sign g" data-a="google">${GOOGLE}${T.google}</button><button class="sign a" data-a="apple">${APPLE}${T.apple}</button><small>${T.loginNote}</small></div></div>`,
 
   kind: () => `<div class="pad">${head(T.kindTitle)}<div class="grid">${[['pic', 'strawberry'], ['num', ''], ['path', 'trail'], ['beat', 'note']].map(([k, a]) => `<button class="card ${S.kind.includes(k) ? 'on' : ''}" data-kind="${k}" aria-pressed="${S.kind.includes(k)}">${a ? img(a) : `<img alt="" src="${numArt}">`}${T.kinds[k]}${tick}</button>`).join('')}</div></div>${foot(S.kind.length ? T.next : T.kindCta, { off: !S.kind.length })}`,
 
-  intro: () => `<div class="pad mid">${pose('puzzled', 'hero')}${head(T.introTitle, T.introSub)}</div>${foot(T.introCta)}`,
+  intro: () => `<div class="pad mid"><div class="hero trio" aria-hidden="true">${TRIO.map((v, i) => tile(v, i)).join('')}</div>${head(T.introTitle, T.introSub)}</div>${foot(T.introCta)}`,
 
   test: () => { play(); return ''; },
 
-  level: () => `<div class="pad mid">${pose('hop', 'hero')}<p class="lv">${T.level} ${S.level}</p>${head(T.overTitle, T.overSub)}</div>${foot()}`,
+  level: () => `<div class="pad mid"><p class="lv">${T.level} ${S.level}</p><div class="steps" aria-hidden="true">${[...Array(10)].map((_, i) => `<i class="${i < S.level ? 'on' : ''}" style="height:${19 + i * 9}%"></i>`).join('')}</div>${head(T.overTitle, T.overSub)}</div>${foot()}`,
 
-  minutes: () => `<div class="pad">${head(T.minTitle)}<div class="stack">${[1, 3, 5].map((n) => row(`data-min="${n}"`, !S.own && S.minutes === n, `<span class="nuts">${img('acorn').repeat(Math.ceil(n / 2))}</span><span>${T.min(n)}${n === 3 ? `<em>${T.rec}</em>` : ''}</span>`)).join('')}
+  minutes: () => `<div class="pad">${head(T.minTitle)}<div class="stack">${[1, 3, 5].map((n) => row(`data-min="${n}"`, !S.own && S.minutes === n, `<span class="ring" style="--p:${n * 20}%"></span><span>${T.min(n)}${n === 3 ? `<em>${T.rec}</em>` : ''}</span>`)).join('')}
     ${S.own ? `<div class="count"><button data-a="less" aria-label="${T.less}">−</button><b aria-live="polite">${T.min(S.minutes)}</b><button data-a="more" aria-label="${T.more}">+</button></div>` : `<button class="link" data-a="own">${T.own}</button>`}</div></div>${foot()}`,
 
   when: () => `<div class="pad">${head(T.whenTitle)}<div class="stack">${Object.keys(TIMES).map((k) => row(`data-when="${k}"`, S.when === k, `<span>${T.whens[k]}</span><span class="at">${clock(TIMES[k])}</span>`)).join('')}
     ${row('data-when="own"', S.when === 'own', `<span>${T.whenOwn}</span>`)}
     ${S.when === 'own' ? `<input class="time" id="time" type="time" value="${S.time}" aria-label="${T.time}"><div class="chips days" role="group" aria-label="${T.days}">${S.days.map((d, i) => `<button class="${d ? 'on' : ''}" data-day="${i}" aria-pressed="${!!d}" aria-label="${dayName(i, 'long')}">${dayName(i)}</button>`).join('')}</div>` : ''}</div></div>${foot(T.next, { extra: `<button class="link" data-a="silent">${T.whenOff}</button>` })}`,
 
-  alarm: () => `<div class="pad">${pose(S.alarm === 'ring' ? 'bell' : 'face-happy', `scene ${S.alarm === 'ring' ? 'shake' : ''}`)}${head(T.alarmTitle)}<div class="stack">${['ring', 'nudge'].map((k) => row(`data-alarm="${k}"`, S.alarm === k, `<span>${T[k]}<small>${T[`${k}D`]}</small></span>`)).join('')}</div></div>${foot(S.alarm ? T.next : T.alarmCta, { off: !S.alarm })}`,
+  alarm: () => `<div class="pad"><div class="scene ${S.alarm}" aria-hidden="true">${S.alarm === 'nudge' ? `<div class="note">${img('bell')}<span><b>Dotorio</b>${T.due}</span></div>` : `<div class="bell">${img('bell')}</div>`}</div>${head(T.alarmTitle)}<div class="stack">${['ring', 'nudge'].map((k) => row(`data-alarm="${k}"`, S.alarm === k, `<span>${T[k]}<small>${T[`${k}D`]}</small></span>`)).join('')}</div></div>${foot(S.alarm ? T.next : T.alarmCta, { off: !S.alarm })}`,
 
   you: () => `<div class="pad">${head(T.youTitle)}<p class="label">${T.age}</p><div class="chips ages">${T.ages.map((a, i) => `<button class="${S.age === i ? 'on' : ''}" data-age="${i}" aria-pressed="${S.age === i}">${a}</button>`).join('')}</div>${S.age === 0 ? `<p class="warn">${T.young}</p>` : ''}
     <p class="label">${T.gender}</p><div class="chips two">${Object.keys(T.genders).map((g) => `<button class="${S.gender === g ? 'on' : ''}" data-gender="${g}" aria-pressed="${S.gender === g}">${T.genders[g]}</button>`).join('')}</div></div>${foot(S.age >= 0 || S.gender ? T.next : T.skip)}`,
@@ -61,16 +61,20 @@ const screens = {
     const all = S.days.every(Boolean);
     const rows = { minutes: T.min(S.minutes), when: S.off ? T.off : `${all ? T.every : S.days.map((d, i) => (d ? dayName(i, 'short') : '')).filter(Boolean).join(' ')} <span class="nb">${clock(S.time)}</span>` };
     if (!S.off && S.alarm) rows.alarm = T.sum[S.alarm];
-    const bits = [...Array(14)].map((_, i) => `<i class="bit" style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * 0.09}s">${img('acorn')}</i>`).join('');
-    return `<div class="pad mid">${bits}${pose(S.off ? 'blanket' : 'trophy', 'hero')}${head(T.doneTitle)}<div class="ticket">${Object.entries(rows).map(([k, v]) => `<button data-edit="${k}"><span>${T.rows[k]}</span><b>${v}</b></button>`).join('')}</div></div>${foot(T.play, { a: 'soon' })}`;
+    const bits = [...Array(22)].map((_, i) => `<i class="bit" style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * 0.09}s;background:${CONFETTI[i % CONFETTI.length]}"></i>`).join('');
+    return `<div class="pad mid">${bits}<div class="hero seal" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M17 33l10.500 10.500L47.500 22" pathLength="1"/></svg></div>${head(T.doneTitle)}<div class="ticket">${Object.entries(rows).map(([k, v]) => `<button data-edit="${k}"><span>${T.rows[k]}</span><b>${v}</b></button>`).join('')}</div></div>${foot(T.play, { a: 'soon' })}`;
   },
 };
 const numArt = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-9 22 34)"><rect x="4" y="13" width="34" height="42" rx="9" fill="#e8590c"/><text x="21" y="45" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#fff">7</text></g><g transform="rotate(8 44 34)"><rect x="28" y="11" width="33" height="42" rx="9" fill="#ffc342"/><text x="44.500" y="43" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#191f28">3</text></g></svg>')}`;
 
-/* 다람쥐가 하나를 숨기는 레벨 테스트 */
+/* 카드: 이 앱의 얼굴. 로그인, 안내, 레벨 테스트에 모두 같은 카드를 쓴다 */
 const cols = (n) => (n <= 4 ? 2 : n <= 9 ? 3 : 4);
+const BOARD = ['strawberry', 'fish', 'donut', 'carrot', 'icecream', 'grape', 'bread', 'melon', 'key'];
+const TRIO = ['fish', 'strawberry', 'donut'];
+const CONFETTI = ['var(--c)', '#ffc342', '#30b6b6', '#fb8890', '#02a262'];
 const face = (v) => (typeof v === 'number' ? `<b>${v}</b>` : v ? img(v) : '');
-const shelf = (list, n = list.length) => `<div class="things" style="grid-template-columns:repeat(${cols(n)},1fr);grid-template-rows:repeat(${Math.ceil(n / cols(n))},1fr)">${list.map((v) => `<div class="cell">${face(v)}</div>`).join('')}</div>`;
+const tile = (v, i = 0, n = 9) => `<div class="tile" data-v="${v ?? ''}" style="--i:${(i / n).toFixed(2)}"><div class="flip"><div class="front ${v || v === 0 ? '' : 'gone'}">${face(v)}</div><div class="back"></div></div></div>`;
+const shelf = (list, n = list.length) => `<div class="things" style="grid-template-columns:repeat(${cols(n)},1fr);grid-template-rows:repeat(${Math.ceil(n / cols(n))},1fr)">${list.map((v, i) => tile(v, i, n)).join('')}</div>`;
 
 async function play() {
   const me = ++run;
@@ -79,16 +83,16 @@ async function play() {
     // 그림과 숫자를 모두 골랐으면 번갈아 낸다. 길 찾기와 음악은 그림으로 대신한다.
     const num = S.kind.includes('num') && (!S.kind.some((k) => k !== 'num') || i % 2 === 1);
     const q = makeRound(level, num ? 'num' : 'pic', ITEMS);
-    view.innerHTML = `<div class="room"><p class="dots" role="img" aria-label="${T.round(i + 1)}">${STEPS.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</p><h1 tabindex="-1" aria-live="polite">${T.look}</h1><div class="shelf">${shelf(q.shelf)}<div class="drape l"></div><div class="drape r"></div>${pose('stuffed', 'thief')}</div><div class="left"><b></b></div><div class="opts"></div></div><div class="foot"><button class="go plain hold" data-a="none">${T.unsure}</button></div>`;
-    deal(view.querySelectorAll('.cell > *'));
+    view.innerHTML = `<div class="room"><p class="dots" role="img" aria-label="${T.round(i + 1)}">${STEPS.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</p><h1 tabindex="-1" aria-live="polite">${T.look}</h1><div class="shelf">${shelf(q.shelf)}</div><div class="left"><b></b></div><div class="opts"></div></div><div class="foot"><button class="go plain hold" data-a="none">${T.unsure}</button></div>`;
+    deal(view.querySelectorAll('.tile'));
     const box = view.querySelector('.shelf'); const title = view.querySelector('h1');
     view.querySelector('.left b').animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: q.seconds * 1000, fill: 'forwards' });
     await wait(q.seconds * 1000); if (me !== run) return;
-    box.classList.add('shut'); title.textContent = T.hide; sfx.squeak();
-    await wait(480); if (me !== run) return;
+    box.classList.add('shut'); title.textContent = T.hide; sfx.flip();
+    await wait(620); if (me !== run) return;
     box.querySelector('.things').outerHTML = shelf(q.after, q.after.length);
-    await wait(1150); if (me !== run) return;
-    box.classList.remove('shut'); title.textContent = T.ask;
+    await wait(700); if (me !== run) return;
+    box.offsetWidth; box.classList.remove('shut'); sfx.flip(); title.textContent = T.ask;
     view.querySelector('.left').classList.add('hold');
     const opts = view.querySelector('.opts'); const none = view.querySelector('[data-a=none]');
     opts.innerHTML = q.options.map((o, k) => `<button data-o="${k}" style="animation-delay:${k * 0.05}s" ${typeof o === 'number' ? '' : `aria-label="${o}"`}>${face(o)}</button>`).join('');
@@ -116,20 +120,18 @@ function render() {
   top.hidden = now < 0;
   $('#back').ariaLabel = T.back;
   const trail = $('#trail');
-  if (!trail.children.length) trail.innerHTML = `<b class="fill"></b><img class="goal" src="${url('tree')}" alt="">${pose('face-base', 'me')}`;
+  if (!trail.children.length) trail.innerHTML = '<b class="fill"></b>';
   trail.ariaLabel = T.stop(now + 1, STOPS.length);
-  trail.querySelector('.fill').style.width = `${(Math.max(0, now) / STOPS.length) * 100}%`;
-  const me = trail.querySelector('.me'); const spot = `${(Math.max(0, now) / STOPS.length) * 100}%`;
-  if (me.style.left && me.style.left !== spot) hopTo(me);
-  me.style.left = spot;
+  trail.querySelector('.fill').style.width = `${((now + 1) / (STOPS.length + 1)) * 100}%`;
   const h = screens[S.at]();
   if (h) view.innerHTML = h;
+  demo();
 }
 // 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서 들어온다
 function show(from) {
   const dir = ORDER.indexOf(S.at) < ORDER.indexOf(from) ? -1 : 1;
   leave(view, dir); render(); enter(view, dir);
-  if (S.at === 'level') countUp(view.querySelector('.lv'), S.level, (n) => `${T.level} ${n}`, sfx.count);
+  if (S.at === 'level') countUp(view.querySelector('.lv'), S.level, (n) => `${T.level} ${n}`, (n) => { view.querySelectorAll('.steps i').forEach((s, i) => s.classList.toggle('on', i < n)); if (n > 1) sfx.count(n); });
 }
 function go(at, replace = false) {
   const from = S.at;
@@ -164,17 +166,34 @@ const acts = {
   soon() { view.querySelector('.toast')?.remove(); view.insertAdjacentHTML('beforeend', `<p class="toast" role="status">${T.soon}</p>`); setTimeout(() => view.querySelector('.toast')?.remove(), 2200); },
   none() {},
 };
-// 다람쥐를 누르면 출렁이며 잠깐 다른 표정을 짓는다
-const REACT = { hello: 'hop', puzzled: 'cheer', hop: 'cheer', trophy: 'hop' };
-function tickle(el) {
-  const was = el.dataset.pose; const to = REACT[was];
-  squish(el); sfx.squeak(); buzz();
-  if (!to || el.dataset.busy) return;
-  el.dataset.busy = 1; el.src = `squirrel/${to}.webp`;
-  setTimeout(() => { el.src = `squirrel/${was}.webp`; delete el.dataset.busy; squish(el); }, 1100);
+// 로그인: 카드가 하나씩 뒤집혀 다른 그림이 된다. 눌러도 뒤집힌다.
+async function swap(t) {
+  if (t.classList.contains('down')) return;
+  t.classList.add('down'); await wait(620);
+  const used = [...view.querySelectorAll('.board .tile')].map((n) => n.dataset.v);
+  const left = ITEMS.filter((v) => !used.includes(v)); const v = left[Math.floor(Math.random() * left.length)];
+  if (v) { t.dataset.v = v; t.querySelector('.front').innerHTML = img(v); }
+  t.classList.remove('down');
+}
+// 안내: 세 장이 뒤집혔다가 한 장이 빠져서 돌아온다. 설명 대신 규칙을 보여준다.
+async function vanish(box) {
+  const mid = box.children[1].querySelector('.front'); const full = mid.innerHTML;
+  const turn = async (fn) => { box.classList.add('shut'); await wait(800); fn(); box.classList.remove('shut'); };
+  while (box.isConnected) {
+    await wait(1500); if (!box.isConnected) return;
+    await turn(() => { mid.classList.add('gone'); mid.innerHTML = '<b>?</b>'; });
+    await wait(2000); if (!box.isConnected) return;
+    await turn(() => { mid.classList.remove('gone'); mid.innerHTML = full; });
+  }
+}
+async function demo() {
+  const trio = view.querySelector('.trio'); const board = view.querySelector('.board');
+  if (calm.matches) { if (trio) { const m = trio.children[1].querySelector('.front'); m.classList.add('gone'); m.innerHTML = '<b>?</b>'; } return; }
+  if (trio) vanish(trio);
+  for (let i = 0; board; i++) { await wait(1500); if (!board.isConnected) return; swap(board.children[(i * 5 + 4) % 9]); }
 }
 view.addEventListener('click', (e) => {
-  if (e.target.matches('.hero, .scene, .art img')) return tickle(e.target);
+  const t = e.target.closest('.board .tile'); if (t) { sfx.flip(); buzz(); return swap(t); }
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const d = b.dataset; buzz();
   if (d.o === undefined && d.a !== 'none') (d.a === 'next' ? sfx.next : d.alarm ? sfx[d.alarm] : sfx.tap)();
@@ -193,7 +212,6 @@ view.addEventListener('change', (e) => { if (e.target.id === 'time' && e.target.
 if (S.at === 'test') S.at = 'intro';
 history.replaceState({ at: S.at }, '');
 paint(S.color, S.mode);
-preload();
 render(); enter(view, 1);
 
 /* 오른쪽 검토용 패널. 주소 끝에 ?clean 을 붙이면 숨긴다. */

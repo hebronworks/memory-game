@@ -1,9 +1,5 @@
 // 모든 그림. 64x64 SVG로 직접 그렸다.
-const nut = `<path d="M15 26h34c1 15-6 25-17 33C21 51 14 41 15 26z" fill="#e39a4a"/><path d="M40 26h9c1 15-6 25-17 33 8-11 10-21 8-33z" fill="#c67a2c"/><path d="M10 27c-1-12 10-19 22-19s23 7 22 19c0 3-44 3-44 0z" fill="#8a4f24"/><path d="M41 10c8 3 14 9 13 17 0 1.500-7 2-14 2 4-7 4-13 1-19z" fill="#6f3c18"/><path d="M32 9c0-4 1-6 4-8" stroke="#6f3c18" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M21 33c0 6 2 10 5 14" stroke="#ffd7a3" stroke-width="3.500" fill="none" stroke-linecap="round"/>`;
-
 const S = {
-  acorn: nut,
-  tree: `<path d="M26 34h13l4 27H21z" fill="#8a5a33"/><path d="M35 34h4l4 27H34z" fill="#6f4526"/><circle cx="32" cy="17" r="15" fill="#37a85a"/><circle cx="17" cy="27" r="12" fill="#37a85a"/><circle cx="47" cy="27" r="12" fill="#2b8a48"/><circle cx="32" cy="30" r="12" fill="#2f9650"/><ellipse cx="32" cy="47" rx="5" ry="6" fill="#3a2212"/>`,
   apple: `<path d="M32 20C22 12 8 18 9 34c1 15 12 24 23 19 11 5 22-4 23-19 1-16-13-22-23-14z" fill="#f04452"/><path d="M46 19c8 5 8 26-8 34 9 1 16-8 17-19 1-9-4-14-9-15z" fill="#bc1b2a"/><path d="M32 21c0-7 2-11 5-14" stroke="#6b4423" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M36 13c5-7 12-6 15-4-4 6-10 7-15 4z" fill="#02a262"/><path d="M16 30c1-5 4-7 7-7" stroke="#feafb4" stroke-width="4" fill="none" stroke-linecap="round"/>`,
   pear: `<path d="M32 14c8 0 8 9 10 15 3 6 10 9 10 17 0 9-9 13-20 13S12 55 12 46c0-8 7-11 10-17 2-6 2-15 10-15z" fill="#c9d13a"/><path d="M38 17c4 4 2 9 4 12 3 6 10 9 10 17 0 9-9 13-18 13 10-8 11-24 4-42z" fill="#9aa31f"/><path d="M32 16c0-5 1-8 4-11" stroke="#6b4423" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M19 44c1-4 3-6 5-9" stroke="#eef09a" stroke-width="4" fill="none" stroke-linecap="round"/>`,
   carrot: `<path d="M20 24c7-7 18-4 20 4C38 42 22 53 8 57c3-14 5-26 12-33z" fill="#fb8800"/><path d="M34 22c5 2 6 5 6 6C38 42 22 53 8 57c14-9 24-20 26-35z" fill="#e45600"/><path d="M37 24c-2-8 2-15 6-18 2 5 2 8 0 12 4-5 9-6 14-5-3 6-8 11-20 11z" fill="#02a262"/>`,
@@ -24,11 +20,6 @@ const S = {
   note: `<ellipse cx="17" cy="50" rx="11" ry="8.500" fill="#7048c8"/><ellipse cx="47" cy="44" rx="11" ry="8.500" fill="#7048c8"/><path d="M23 13l35-7v38h-6V20l-23 5v25h-6z" fill="#5a36ad"/><path d="M23 13l35-7v9l-35 7z" fill="#9775e0"/>`,
   trail: `<rect x="4" y="4" width="17" height="17" rx="5" fill="#76e4b8"/><rect x="24" y="4" width="17" height="17" rx="5" fill="#d1d6db"/><rect x="44" y="4" width="17" height="17" rx="5" fill="#d1d6db"/><rect x="4" y="24" width="17" height="17" rx="5" fill="#76e4b8"/><rect x="24" y="24" width="17" height="17" rx="5" fill="#76e4b8"/><rect x="44" y="24" width="17" height="17" rx="5" fill="#76e4b8"/><rect x="4" y="44" width="17" height="17" rx="5" fill="#d1d6db"/><rect x="24" y="44" width="17" height="17" rx="5" fill="#d1d6db"/><rect x="44" y="44" width="17" height="17" rx="5" fill="#03b26c"/><path d="M12 12v20h41v20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 7"/>`,
 };
-
-// 다람쥐 그림: squirrel 폴더의 파일 이름과 같다
-const POSES = ['hello', 'puzzled', 'stuffed', 'hop', 'trophy', 'bell', 'blanket', 'cheer', 'face-base', 'face-happy'];
-export const pose = (n, cls = '') => `<img src="squirrel/${n}.webp" alt="" class="p-${n} ${cls}" data-pose="${n}" draggable="false">`;
-export const preload = () => POSES.forEach((n) => { new Image().src = `squirrel/${n}.webp`; });
 
 export const ITEMS = ['apple', 'fish', 'bread', 'grape', 'carrot', 'milk', 'banana', 'cheese', 'mushroom', 'egg', 'melon', 'pear', 'donut', 'icecream', 'strawberry', 'key'];
 export const url = (n) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${S[n]}</svg>`)}`;
