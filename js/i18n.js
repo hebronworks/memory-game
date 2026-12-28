@@ -3,7 +3,7 @@ export const TEXT = {
   en: {
     other: '한국어',
     loginSub: 'A 3-minute memory game',
-    google: 'Continue with Google', apple: 'Continue with Apple',
+    signs: ['google', 'apple'], google: 'Continue with Google', apple: 'Continue with Apple',
     back: 'Back', next: 'Next', rec: 'Recommended', stop: (i, n) => `Step ${i} of ${n}`,
     kindTitle: 'What sounds fun?', kindSub: 'Pick as many as you like.',
     kinds: { pic: 'Pictures', num: 'Numbers', path: 'Paths', beat: 'Music' }, kindCta: 'Pick at least one',
@@ -22,7 +22,8 @@ export const TEXT = {
   ko: {
     other: 'English',
     loginSub: '하루 3분 기억 게임',
-    google: 'Google로 계속하기', apple: 'Apple로 계속하기',
+    signs: ['kakao'], kakao: '카카오톡으로 로그인하기', // 국내는 카카오만
+   
     back: '뒤로', next: '다음', rec: '추천', stop: (i, n) => `${n}단계 중 ${i}단계`,
     kindTitle: '어떤 게 재밌어 보여요?', kindSub: '여러 개 골라도 돼요.',
     kinds: { pic: '그림', num: '숫자', path: '길 찾기', beat: '음악' }, kindCta: '하나 이상 골라주세요',

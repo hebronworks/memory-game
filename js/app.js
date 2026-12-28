@@ -2,7 +2,7 @@ import { ITEMS, img } from './art.js';
 import { sfx, unlock } from './audio.js';
 import { START, STEPS, nextLevel, makeRound } from './level.js';
 import { TEXT } from './i18n.js';
-import { GOOGLE, APPLE } from './brand.js';
+import { GOOGLE, APPLE, KAKAO } from './brand.js';
 import { paint } from './color.js';
 import { panel } from './panel.js';
 import { calm, leave, enter, pick, roll, deal, countUp, buzz, land } from './motion.js';
@@ -35,7 +35,7 @@ const dayName = (i, w = 'narrow') => new Date(2024, 0, 1 + i).toLocaleDateString
 const row = (attr, on, body) => `<button class="row ${on ? 'on' : ''}" ${attr} aria-pressed="${!!on}">${body}${tick}</button>`;
 const screens = {
   login: () => `<div class="login"><button class="lang" data-a="lang">${T.other}</button><div class="art"><div class="board" aria-hidden="true">${tile('strawberry')}</div></div><h1 class="logo" tabindex="-1">Dotorio</h1><p class="sub">${T.loginSub}</p>
-    <div class="foot"><button class="sign g" data-a="google">${GOOGLE}${T.google}</button><button class="sign a" data-a="apple">${APPLE}${T.apple}</button></div></div>`,
+    <div class="foot">${T.signs.map((k) => `<button class="sign ${k}" data-a="${k}">${SIGN[k]}${T[k]}</button>`).join('')}</div></div>`,
 
   kind: () => `<div class="pad">${head(T.kindTitle)}<div class="grid">${[['pic', 'strawberry'], ['num', ''], ['path', 'trail'], ['beat', 'note']].map(([k, a]) => `<button class="card ${S.kind.includes(k) ? 'on' : ''}" data-kind="${k}" aria-pressed="${S.kind.includes(k)}">${a ? img(a) : `<img alt="" src="${numArt}">`}${T.kinds[k]}${tick}</button>`).join('')}</div></div>${foot(S.kind.length ? T.next : T.kindCta, { off: !S.kind.length })}`,
 
@@ -69,6 +69,7 @@ const numArt = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.
 
 /* 카드: 이 앱의 얼굴. 로그인, 안내, 레벨 테스트에 모두 같은 카드를 쓴다 */
 const cols = (n) => (n <= 4 ? 2 : n <= 9 ? 3 : 4);
+const SIGN = { google: GOOGLE, apple: APPLE, kakao: KAKAO };
 const TRIO = ['fish', 'strawberry', 'donut'];
 const CONFETTI = ['var(--c)', '#ffc342', '#30b6b6', '#fb8890', '#02a262'];
 const face = (v) => (typeof v === 'number' ? `<b>${v}</b>` : v ? img(v) : '');
@@ -151,6 +152,7 @@ $('#back').onclick = () => { if (S.at === 'kind') go('login', true); else if (ed
 
 const acts = {
   lang() { S.lang = S.lang === 'ko' ? 'en' : 'ko'; redraw('[data-a=lang]'); },
+  kakao() { S.provider = 'kakao'; go('kind'); },
   google() { S.provider = 'google'; go('kind'); },
   apple() { S.provider = 'apple'; go('kind'); },
   next() {
