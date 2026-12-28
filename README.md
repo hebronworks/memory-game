@@ -1,8 +1,11 @@
-# memory-game
+# Dotorio (가칭)
 
 하루 3분, 누구나 즐기는 기억 게임. 지금은 **로그인 화면과 첫 설정(온보딩)** 까지 있습니다.
 
 바로 보기: https://hebronworks.github.io/memory-game/
+
+오른쪽(휴대폰에서는 오른쪽 끝 버튼)에 화면 이동과 색을 바꾸는 검토용 패널이 있습니다.
+패널 없이 보려면: https://hebronworks.github.io/memory-game/?clean
 
 ## 실행
 
@@ -21,8 +24,10 @@ npm test    # 레벨 테스트 계산 확인
 | `js/i18n.js` | 영어, 한국어 문구. 언어를 추가하는 곳 |
 | `js/level.js` | 시작 레벨을 찾는 계산과 문제 만들기 |
 | `js/art.js` | 직접 그린 그림 |
+| `js/color.js` | 강조 색 하나로 전체 색 만들기 |
+| `js/panel.js` | 검토용 패널 |
 | `js/brand.js` | 로그인 버튼 아이콘(임시) |
-| `css/app.css` | 토스 디자인 값을 바탕으로 한 스타일 |
+| `css/app.css` | 스타일 |
 
 ## 아직 연결하지 않은 것
 

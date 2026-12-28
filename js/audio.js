@@ -24,7 +24,7 @@ function tone(f, { len = 0.12, type = 'triangle', vol = 0.14, wait = 0, to = 0 }
 export const sfx = {
   tap: () => tone(660, { len: 0.07, vol: 0.08 }),
   next: () => { tone(523); tone(784, { wait: 0.07, len: 0.18 }); },
-  meow: () => { tone(700, { type: 'sawtooth', len: 0.16, to: 1050, vol: 0.035 }); tone(1050, { type: 'sawtooth', len: 0.24, to: 520, vol: 0.035, wait: 0.15 }); },
+  squeak: () => [0, 0.09, 0.18].forEach((w) => tone(1300, { to: 1750, wait: w, len: 0.07, vol: 0.07 })),
   ring: () => [0, 0.16, 0.32].forEach((w) => tone(988, { wait: w, len: 0.14 })),
   nudge: () => tone(784, { len: 0.35 }),
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, { wait: i * 0.1, len: 0.28 })),
