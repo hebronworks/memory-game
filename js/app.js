@@ -10,18 +10,19 @@ import { calm, leave, enter, pick, roll, deal, countUp, buzz, land, grow } from 
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
 const KEY = 'dotorio-onboarding-3';
-const ORDER = ['login', 'kind', 'intro', 'test', 'level', 'minutes', 'when', 'alarm', 'you', 'done', 'home', 'record', 'bell', 'me', 'game'];
-const TABS = ['home', 'record', 'bell', 'me']; // 아래쪽 메뉴
+const ORDER = ['login', 'kind', 'intro', 'test', 'level', 'minutes', 'when', 'alarm', 'you', 'done', 'home', 'games', 'bell', 'me', 'game'];
+const TABS = ['home', 'bell', 'me']; // 아래쪽 메뉴
+const MAIN = [...TABS, 'games']; // 아래쪽 메뉴가 보이는 화면
 const STOPS = ['kind', 'intro', 'minutes', 'when', 'alarm', 'you']; // 위쪽 길에 보이는 여섯 정거장
 const stopOf = { test: 'intro', level: 'intro' };
-const fresh = () => ({ at: 'login', lang: /^ko/i.test(navigator.language) ? 'ko' : 'en', provider: '', kind: ['pic'], level: 0, minutes: 3, own: false, when: 'am', time: '09:00', days: [1, 1, 1, 1, 1, 1, 1], off: false, alarm: '', age: -1, gender: '', color: '#6741d9', mode: '', ready: false, log: {}, game: 'pic' });
+const fresh = () => ({ at: 'login', lang: /^ko/i.test(navigator.language) ? 'ko' : 'en', provider: '', kind: ['pic'], level: 0, minutes: 3, own: false, when: 'am', time: '09:00', days: [1, 1, 1, 1, 1, 1, 1], off: false, alarm: '', age: -1, gender: '', color: '#6741d9', mode: '', ready: false, log: {}, game: 'pic', from: 'home' });
 const TIMES = { am: '09:00', noon: '12:30', pm: '19:00' };
 
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* 저장이 막힌 브라우저 */ }
 if (!ORDER.includes(S.at)) S.at = 'login';
 // 설정을 마치고 로그인한 사람은 첫 설정으로 되돌아가지 않는다
-const inside = (at) => (S.ready && S.provider && ![...TABS, 'game'].includes(at) ? 'home' : at);
+const inside = (at) => (S.ready && S.provider && ![...MAIN, 'game'].includes(at) ? 'home' : at);
 S.at = inside(S.at);
 let T = TEXT[S.lang];
 let run = 0;         // 화면을 떠나면 진행 중이던 문제를 멈춘다
@@ -44,12 +45,11 @@ const stairs = () => `<div class="steps" aria-hidden="true">${[...Array(10)].map
 const KINDS = ['pic', 'num', 'path', 'beat'];
 const kindArt = (k) => (k === 'num' ? `<img alt="" src="${numArt}">` : img({ pic: 'strawberry', path: 'trail', beat: 'note' }[k]));
 const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.500l3.300 3.300L13 5"/></svg>';
-const PLAY = '<span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg></span>';
+const NEXT = '<svg class="next" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const line = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const TAB = {
   home: line('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'),
-  record: line('<path d="M5 20v-7M12 20V5M19 20v-10"/>'),
   bell: line('<path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21h4"/>'),
   me: line('<circle cx="12" cy="8" r="4"/><path d="M4.500 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/>'),
 };
@@ -96,31 +96,27 @@ const screens = {
     return `<div class="pad mid">${bits}<div class="hero seal" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M17 33l10.500 10.500L47.500 22" pathLength="1"/></svg></div>${head(T.doneTitle)}${ticket(rows)}</div>${foot(T.play, { a: 'home' })}`;
   },
 
+  // 홈에는 오늘 할 게임 하나만 크게 둔다. 게임이 늘어도 이 화면은 그대로다
   home: () => {
     const k = today();
     return `<div class="pad home"><h1 tabindex="-1">${T.homeTitle}</h1>
-      <button class="strip" data-tab="bell">${TAB.bell}<span>${S.off ? T.off : `${whenText()}<small>${T.sum[S.alarm] || ''}</small>`}</span></button>
-      <button class="game big" data-game="${k}" style="--g:${HUE[k]}"><em>${T.pick}</em><span class="stage" aria-hidden="true">${demoOf[k]()}</span><b>${T.games[k]}</b><span class="cta">${T.start}</span></button>
-      ${KINDS.filter((x) => x !== k).map((x) => `<button class="game" data-game="${x}" style="--g:${HUE[x]}"><span class="plate">${kindArt(x)}</span><b>${T.games[x]}</b>${PLAY}</button>`).join('')}</div>`;
+      <button class="game big" data-game="${k}" style="--g:${HUE[k]}"><span class="stage" aria-hidden="true">${demoOf[k]()}</span><b>${T.games[k]}</b><span class="how">${T.how[k]}</span><span class="cta">${T.start}</span></button>
+      <button class="more" data-a="games">${T.moreGames}${NEXT}</button>${S.off ? '' : `<p class="when">${T.daily(whenText())}</p>`}</div>`;
   },
+  // 모든 게임을 같은 크기로. 누르면 바로 그 게임이 열린다
+  games: () => `<div class="pad list"><button class="out" data-a="home">${BACK}${T.tabs.home}</button><h1 tabindex="-1">${T.gamesTitle}</h1>${KINDS.map((k) => `<button class="pickone" data-game="${k}" style="--g:${HUE[k]}"><span class="plate">${kindArt(k)}</span><span class="name"><b>${T.games[k]}</b>${T.how[k]}</span>${NEXT}</button>`).join('')}</div>`,
 
   // 고른 게임이 화면을 가득 채운다. 게임을 만들면 이 화면의 시작하기에 연결한다
-  game: () => `<div class="ready" style="--g:${HUE[S.game]}"><button class="out" data-a="home" aria-label="${T.back}">${BACK}</button><div class="mid"><span class="stage" aria-hidden="true">${demoOf[S.game]()}</span><h1 tabindex="-1">${T.games[S.game]}</h1><p>${T.how[S.game]}</p><p class="meta">${T.min(S.minutes)} · ${T.level} ${S.level || 1}</p></div><div class="foot"><button class="go start" data-a="soon">${T.start}</button></div></div>`,
-
-  record: () => {
-    const now = new Date(); const day = (now.getDay() + 6) % 7;
-    const week = [...Array(7)].map((_, i) => { const d = new Date(now); d.setDate(now.getDate() - day + i); return !!S.log[dayKey(d)]; });
-    const n = week.filter(Boolean).length;
-    return `<div class="pad">${head(T.tabs.record)}<section class="box week"><h2>${T.week}<span>${T.weekSub(n)}</span></h2><ol>${week.map((d, i) => `<li class="${d ? 'did' : ''} ${i === day ? 'now' : ''}" ${i === day ? 'aria-current="date"' : ''} aria-label="${dayName(i, 'long')}${d ? `, ${T.did}` : ''}"><i>${d ? CHECK : ''}</i>${dayName(i)}</li>`).join('')}</ol></section>
-      <section class="box"><h2>${T.myLevel}<span class="num">${S.level || 1}</span></h2>${stairs()}</section></div>`;
-  },
+  game: () => `<div class="ready" style="--g:${HUE[S.game]}"><button class="out" data-a="leave">${BACK}${T.back}</button><div class="mid"><span class="stage" aria-hidden="true">${demoOf[S.game]()}</span><h1 tabindex="-1">${T.games[S.game]}</h1><p>${T.how[S.game]}</p><p class="meta">${T.min(S.minutes)} · ${T.level} ${S.level || 1}</p></div><div class="foot"><button class="go start" data-a="soon">${T.start}</button></div></div>`,
 
   bell: () => `<div class="pad">${head(T.tabs.bell)}<button class="row toggle" role="switch" aria-checked="${!S.off}" data-a="toggle"><span>${T.remind}</span><i class="switch"></i></button>
     ${S.off ? `<p class="sub">${T.offSub}</p>` : `<div class="ticket"><button data-edit="when"><span>${T.rows.when}</span><b>${whenText()}</b></button></div><h2>${T.howRing}</h2><div class="stack">${['ring', 'nudge'].map((k) => row(`data-alarm="${k}"`, S.alarm === k, `<span>${T[k]}<small>${T[`${k}D`]}</small></span>`)).join('')}</div>`}</div>`,
 
   me: () => {
     const rows = { you: [T.ages[S.age], T.genders[S.gender]].filter(Boolean).join(', ') || T.none, kind: S.kind.map((k) => T.kinds[k]).join(', '), minutes: T.min(S.minutes), intro: `${T.level} ${S.level || 1}` };
-    return `<div class="pad">${head(T.tabs.me)}${ticket(rows)}<div class="ticket"><button data-a="lang"><span>${T.language}</span><b>${T.self}</b></button></div><button class="link quiet" data-a="logout">${T.logout}</button></div>`;
+    const now = new Date(); const day = (now.getDay() + 6) % 7;
+    const week = [...Array(7)].map((_, i) => { const d = new Date(now); d.setDate(now.getDate() - day + i); return !!S.log[dayKey(d)]; });
+    return `<div class="pad">${head(T.tabs.me)}<section class="box week"><h2>${T.week}<span>${T.weekSub(week.filter(Boolean).length)}</span></h2><ol>${week.map((d, i) => `<li class="${d ? 'did' : ''} ${i === day ? 'now' : ''}" ${i === day ? 'aria-current="date"' : ''} aria-label="${dayName(i, 'long')}${d ? `, ${T.did}` : ''}"><i>${d ? CHECK : ''}</i>${dayName(i)}</li>`).join('')}</ol></section>${ticket(rows)}<div class="ticket"><button data-a="lang"><span>${T.language}</span><b>${T.self}</b></button></div><button class="link quiet" data-a="logout">${T.logout}</button></div>`;
   },
 };
 const numArt = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-9 22 34)"><rect x="4" y="13" width="34" height="42" rx="9" fill="#e8590c"/><text x="21" y="45" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#fff">7</text></g><g transform="rotate(8 44 34)"><rect x="28" y="11" width="33" height="42" rx="9" fill="#ffc342"/><text x="44.500" y="43" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#191f28">3</text></g></svg>')}`;
@@ -177,8 +173,8 @@ function render() {
   const top = $('#top'); const now = STOPS.indexOf(stopOf[S.at] || S.at);
   top.hidden = now < 0;
   $('#trail').style.visibility = editing ? 'hidden' : '';
-  const tabs = $('#tabs'); tabs.hidden = !TABS.includes(S.at); tabs.ariaLabel = T.menu;
-  tabs.innerHTML = TABS.map((k) => `<button data-tab="${k}" ${S.at === k ? 'aria-current="page"' : ''}><i>${TAB[k]}</i>${T.tabs[k]}</button>`).join('');
+  const tabs = $('#tabs'); tabs.hidden = !MAIN.includes(S.at); tabs.ariaLabel = T.menu;
+  tabs.innerHTML = TABS.map((k) => `<button data-tab="${k}" ${S.at === k ? 'aria-current="page"' : k === 'home' && S.at === 'games' ? 'aria-current="true"' : ''}><i>${TAB[k]}</i>${T.tabs[k]}</button>`).join('');
   $('#back').ariaLabel = T.back;
   const trail = $('#trail');
   if (!trail.children.length) trail.innerHTML = '<b class="fill"></b>';
@@ -190,11 +186,11 @@ function render() {
 }
 // 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서 들어온다
 function show(from) {
-  const tab = TABS.includes(S.at); const was = TABS.includes(from);
+  const tab = MAIN.includes(S.at); const was = MAIN.includes(from);
   const dir = was && editing ? 1 : tab && !was && !['login', 'done'].includes(from) ? -1 : ORDER.indexOf(S.at) < ORDER.indexOf(from) ? -1 : 1;
   if (S.at === 'game' && from0) { const old = view.firstElementChild; render(); grow(view, old, from0); from0 = null; return; }
   leave(view, dir); render(); enter(view, dir);
-  if (tab && was) pick(document.querySelector(`#tabs [data-tab=${S.at}] i`));
+  if (was && TABS.includes(S.at)) pick(document.querySelector(`#tabs [data-tab=${S.at}] i`));
   if (S.at === 'level') countUp(view.querySelector('.lv'), S.level, (n) => `${T.level} ${n}`, (n) => { view.querySelectorAll('.steps i').forEach((s, i) => s.classList.toggle('on', i < n)); if (n > 1) sfx.count(n); });
 }
 function go(at, replace = false) {
@@ -230,6 +226,8 @@ const acts = {
   more() { S.minutes = Math.min(60, S.minutes + 1); redraw('[data-a=more]'); roll(view.querySelector('.count b'), 1); },
   soon() { view.querySelector('.toast')?.remove(); view.insertAdjacentHTML('beforeend', `<p class="toast" role="status">${T.soon}</p>`); setTimeout(() => view.querySelector('.toast')?.remove(), 2200); },
   home() { S.ready = true; go('home', true); },
+  games() { go('games'); },
+  leave() { go(S.from === 'games' ? 'games' : 'home', true); },
   toggle() { S.off = !S.off; S.alarm ||= 'nudge'; redraw('[data-a=toggle]'); },
   logout() { S.provider = ''; go('login', true); },
   none() {},
@@ -274,7 +272,7 @@ view.addEventListener('click', (e) => {
   else if (d.age) { S.age = S.age === +d.age ? -1 : +d.age; redraw(`[data-age="${d.age}"]`); }
   else if (d.gender) { S.gender = S.gender === d.gender ? '' : d.gender; redraw(`[data-gender=${d.gender}]`); }
   else if (d.edit) { editing = S.at; go(d.edit); }
-  else if (d.game) { from0 = b.getBoundingClientRect(); S.game = d.game; sfx.next(); go('game'); }
+  else if (d.game) { from0 = b.getBoundingClientRect(); S.game = d.game; S.from = S.at; sfx.next(); go('game'); }
   else if (d.tab) go(d.tab);
 });
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.tab !== S.at) { buzz(); sfx.tap(); go(b.dataset.tab); } });
@@ -291,7 +289,7 @@ if (!new URLSearchParams(location.search).has('clean')) {
     screens: ORDER,
     state: () => S,
     jump(at) {
-      editing = ''; const main = [...TABS, 'game'].includes(at);
+      editing = ''; const main = [...MAIN, 'game'].includes(at);
       if (main || at === 'level' || at === 'done') S.level ||= 4;
       if ((main || at === 'done') && !S.off) S.alarm ||= 'ring';
       if (main) { S.ready = true; S.provider ||= T.signs[0]; }

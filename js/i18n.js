@@ -18,9 +18,9 @@ export const TEXT = {
     gender: 'Gender', genders: { m: 'Male', f: 'Female' }, skip: 'Skip', young: 'Please finish this with a parent or guardian.',
     doneTitle: 'You’re all set!', rows: { kind: 'Games', intro: 'Level', you: 'Age, gender', minutes: 'Play', when: 'Time', alarm: 'Reminder' },
     play: 'Start playing', soon: 'The games are coming next!', save: 'Done', self: 'English', language: 'Language', logout: 'Log out', none: 'Not set',
-    homeTitle: 'What shall we play?', pick: 'Today’s pick', menu: 'Menu', tabs: { home: 'Home', record: 'Progress', bell: 'Reminder', me: 'Me' },
+    homeTitle: 'Today’s game', moreGames: 'See other games', gamesTitle: 'Pick a game', daily: (t) => `Reminder: ${t}`, menu: 'Menu', tabs: { home: 'Home', bell: 'Reminder', me: 'Me' },
     how: { pic: 'Find the picture that vanished.', num: 'Find the number that vanished.', path: 'Follow the squares that lit up.', beat: 'Tap the sounds back in order.' },
-    remind: 'Game reminder', offSub: 'No reminders for now.', howRing: 'How it rings', myLevel: 'My level', games: { pic: 'What’s missing?', num: 'Missing number', path: 'Remember the path', beat: 'Repeat the tune' }, start: 'Start',
+    remind: 'Game reminder', offSub: 'No reminders for now.', howRing: 'How it rings', games: { pic: 'What’s missing?', num: 'Missing number', path: 'Remember the path', beat: 'Repeat the tune' }, start: 'Start',
     week: 'This week', weekSub: (n) => (n ? `${n} of 7` : 'Fill your first day'), did: 'played', sum: { ring: 'Until I play', nudge: 'Once' },
   },
   ko: {
@@ -42,9 +42,9 @@ export const TEXT = {
     gender: '성별', genders: { m: '남성', f: '여성' }, skip: '건너뛰기', young: '보호자와 함께 마무리해 주세요.',
     doneTitle: '준비 끝!', rows: { kind: '게임', intro: '레벨 다시 재기', you: '나이·성별', minutes: '시간', when: '언제', alarm: '알림' },
     play: '게임 시작하기', soon: '게임은 다음에 만나요!', save: '완료', self: '한국어', language: '언어', logout: '로그아웃', none: '선택 안 함',
-    homeTitle: '뭐 하고 놀까요?', pick: '오늘의 추천', menu: '메뉴', tabs: { home: '홈', record: '기록', bell: '알림', me: '내 정보' },
+    homeTitle: '오늘은 이 게임이에요', moreGames: '다른 게임 보기', gamesTitle: '게임을 골라주세요', daily: (t) => `${t}에 알려드려요`, menu: '메뉴', tabs: { home: '홈', bell: '알림', me: '내 정보' },
     how: { pic: '사라진 그림 하나를 찾아요.', num: '사라진 숫자 하나를 찾아요.', path: '불이 켜진 길을 따라가요.', beat: '들은 소리를 순서대로 눌러요.' },
-    remind: '게임 알림', offSub: '지금은 알림이 오지 않아요.', howRing: '울리는 방식', myLevel: '내 레벨', games: { pic: '사라진 그림', num: '사라진 숫자', path: '길 기억하기', beat: '소리 따라 하기' }, start: '시작하기',
+    remind: '게임 알림', offSub: '지금은 알림이 오지 않아요.', howRing: '울리는 방식', games: { pic: '사라진 그림', num: '사라진 숫자', path: '길 기억하기', beat: '소리 따라 하기' }, start: '시작하기',
     week: '이번 주', weekSub: (n) => (n ? `7일 중 ${n}일` : '첫 칸을 채워보세요'), did: '했어요', sum: { ring: '할 때까지', nudge: '한 번만' },
   },
 };
