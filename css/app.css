@@ -266,12 +266,28 @@ img { display: block; }
 .memo { font-size: 14px; color: var(--sub); margin-top: 14px; }
 .reset { width: 100%; min-height: 48px; margin-top: 18px; border-radius: 14px; box-shadow: inset 0 0 0 2px var(--line); }
 
-@media (min-width: 700px) and (min-height: 560px) {
-  body { background: light-dark(#f1ecfb, #13100e); display: flex; align-items: center; justify-content: center; gap: 36px; }
-  #app { width: 390px; flex: none; margin: 0; height: min(800px, calc(100dvh - 32px)); border-radius: 40px; box-shadow: 0 0 0 2px var(--line); }
-  #panel { position: static; transform: none; border-radius: 28px; box-shadow: none; height: min(800px, calc(100dvh - 32px)); width: 264px; flex: none; overflow: hidden; }
-  #panel-open { display: none; } #panel #panel-body { visibility: visible; }
-}
 @media (max-height: 690px) { h1 { font-size: 28px; } .pad { gap: 14px; padding-top: 12px; } .card { padding: 14px 10px 12px; } .card img { width: 66px; height: 66px; } .stack { gap: 11px; } .row { min-height: 64px; font-size: 20px; } .scene, .scene.ring { height: 118px; } .bell img { width: 70px; height: 70px; } .trio { height: 100px; } .lv { font-size: 48px; } .logo { font-size: 56px; margin-top: 24px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; } .bit { display: none; } .flip { transition-delay: 0s !important; } }
 @media (max-height: 740px) { .home { gap: 9px; padding-top: 14px; padding-bottom: 10px; } .home h1 { font-size: 26px; } .week i { width: 28px; height: 28px; } .week li { gap: 2px; } .big { padding-top: 14px; } .big b { font-size: 38px; margin-top: 8px; } .how { margin: 2px 0 10px; } .cta { min-height: 64px; } .more { min-height: 56px; } }
+
+/* 태블릿과 컴퓨터: 휴대폰 너비로 고정하고 가운데에 둔다. 테두리나 둥근 틀은 두지 않는다 */
+@media (min-width: 500px) and (min-height: 501px) {
+  body { background: light-dark(#f3f0ed, #110e0c); }
+  #app { width: 430px; }
+}
+
+/* 휴대폰을 눕혔을 때: 왼쪽에 안내와 버튼, 오른쪽에 놀이판 */
+@media (max-height: 500px) and (orientation: landscape) {
+  .play { display: grid; grid-template: auto auto minmax(0, 1fr) / 230px minmax(0, 1fr); }
+  .bar { grid-column: 1 / -1; padding: 2px 24px; }
+  .play h1 { padding: 16px 0 0 24px; font-size: 26px; }
+  .play .foot { grid-area: 3 / 1; align-self: end; padding: 0 0 16px 24px; }
+  .field { grid-area: 2 / 2 / 4 / 3; padding: 14px 24px 16px; gap: 10px; }
+  .field:has(.shelf) { display: grid; grid-template: minmax(0, 1fr) 12px / minmax(0, 1fr) 168px; }
+  .field .shelf { min-height: 0; } .field .opts { grid-area: 1 / 2 / 3 / 3; grid-template-columns: 1fr 1fr; align-content: center; } .field .left { grid-area: 2 / 1; }
+  .field .front img, .big .stage .front img { padding: 6px; }
+  .cells { width: auto; height: 100%; } .cells .first { font-size: 16px; } .cells button { font-size: 24px; }
+  .pads { gap: 10px; } .pads.n3 { grid-template-columns: repeat(3, 1fr); } .pads button { min-height: 56px; border-radius: 22px; } .pads svg { width: 40px; height: 40px; }
+  .room { overflow-y: auto; } .room > * { flex-shrink: 0; }
+  #tabs button { min-height: 54px; } #tabs svg { width: 24px; }
+}
