@@ -306,19 +306,17 @@ history.replaceState({ at: S.at }, '');
 paint(S.color, S.mode);
 render(); enter(view, 1);
 
-/* 오른쪽 검토용 패널. 주소 끝에 ?clean 을 붙이면 숨긴다. */
-if (!new URLSearchParams(location.search).has('clean')) {
-  panel({
-    screens: ORDER,
-    state: () => S,
-    jump(at) {
-      editing = ''; const main = [...MAIN, 'game', 'play', 'win'].includes(at); if (at === 'win' && !S.last.right) S.last = { right: 8, from: 4, to: 5 };
-      if (main || at === 'level' || at === 'done') S.level ||= 4;
-      if ((main || at === 'done') && !S.off) S.alarm ||= 'ring';
-      if (main) { S.ready = true; S.provider ||= T.signs[0]; }
-      go(at);
-    },
-    set(k, v) { S[k] = v; save(); if (k === 'lang') redraw(); else paint(S.color, S.mode); },
-    reset() { const { lang, color, mode } = S; editing = ''; S = { ...fresh(), lang, color, mode }; go('login'); },
-  });
-}
+/* 검토용 패널. PC에서는 펼쳐져 있고, 접으면 접은 채로 기억한다. 정식 출시 때는 이 아래를 지운다 */
+panel({
+  screens: ORDER,
+  state: () => S,
+  jump(at) {
+    editing = ''; const main = [...MAIN, 'game', 'play', 'win'].includes(at); if (at === 'win' && !S.last.right) S.last = { right: 8, from: 4, to: 5 };
+    if (main || at === 'level' || at === 'done') S.level ||= 4;
+    if ((main || at === 'done') && !S.off) S.alarm ||= 'ring';
+    if (main) { S.ready = true; S.provider ||= T.signs[0]; }
+    go(at);
+  },
+  set(k, v) { S[k] = v; save(); if (k === 'lang') redraw(); else paint(S.color, S.mode); },
+  reset() { const { lang, color, mode } = S; editing = ''; S = { ...fresh(), lang, color, mode }; go('login'); },
+});

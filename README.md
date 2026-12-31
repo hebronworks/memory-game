@@ -4,8 +4,7 @@
 
 바로 보기: https://hebronworks.github.io/memory-game/
 
-PC에서는 앱 옆에, 휴대폰에서는 오른쪽 끝의 작은 버튼 안에 화면 이동과 색을 바꾸는 검토용 패널이 있습니다.
-패널 없이 보려면: https://hebronworks.github.io/memory-game/?clean
+PC에서는 앱 옆에 화면 이동과 색을 바꾸는 검토용 패널이 펼쳐져 있습니다. 위쪽 '패널 접기'로 접고, 오른쪽 끝 버튼으로 다시 펼칩니다. 휴대폰에서는 접힌 채로 시작합니다.
 
 ## 실행
 
