@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX, START, STEPS, nextLevel, makeRound, step, makePath, makeTune, LAST, STEPS_PER, lvOf, noOf, firstOf, kindOf, starsOf } from '../js/level.js';
+import { MAX, START, STEPS, nextLevel, makeRound, step, makePath, makeTune, levelUp, starsOf } from '../js/level.js';
 
 const run = (answers) => answers.reduce((lv, ok, i) => nextLevel(lv, ok, i), START);
 
@@ -55,15 +55,13 @@ test('가락은 있는 소리만 쓰고 같은 소리가 세 번 이어지지 �
   }
 });
 
-test('길: 레벨마다 네 가지 운동이 모두 나오고 좋아하는 운동으로 끝난다', () => {
-  const all = ['pic', 'num', 'path', 'beat'];
-  assert.equal(LAST, 50); assert.equal(lvOf(1), 1); assert.equal(lvOf(5), 1); assert.equal(lvOf(6), 2); assert.equal(lvOf(LAST), MAX); assert.equal(lvOf(LAST + 1), MAX);
-  for (let m = 0; m < 16; m++) for (let lv = 1; lv <= MAX; lv++) {
-    const liked = all.filter((_, i) => m & (1 << i)); const s = [...Array(STEPS_PER)].map((_, i) => firstOf(lv) + i);
-    assert.ok(s.every((n, i) => lvOf(n) === lv && noOf(n) === i + 1));
-    assert.equal(new Set(s.slice(0, 4).map((n) => kindOf(n, liked, all))).size, 4);
-    if (liked.length) { assert.ok(liked.includes(kindOf(s[0], liked, all))); assert.ok(liked.includes(kindOf(s[4], liked, all))); }
-  }
+test('레벨: 네 가지를 순서 없이 모두 마쳐야 다음 레벨이 열린다', () => {
+  const all = ['pic', 'num', 'path', 'beat']; const won = {};
+  for (const k of ['beat', 'pic', 'path']) { won[`3-${k}`] = 1; assert.equal(levelUp(won, 3, all), 3); }
+  won['3-num'] = 1; assert.equal(levelUp(won, 3, all), 4);
+  all.forEach((k) => { won[`4-${k}`] = 2; won[`10-${k}`] = 3; });
+  assert.equal(levelUp(won, 3, all), 5); // 전에 마친 레벨은 건너뛴다
+  assert.equal(levelUp(won, 10, all), MAX);
 });
 
 test('별은 끝까지 하면 하나 이상이고 많이 맞힐수록 는다', () => {
