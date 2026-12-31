@@ -79,10 +79,16 @@ const diffOf = (k) => firstLevel(k, S.run || S.level);
 const place = (level) => { S.level = level; S.view = level; };
 const order = () => [...KINDS.filter((k) => S.kind.includes(k)), ...KINDS.filter((k) => !S.kind.includes(k))]; // 좋아하는 것을 앞에 둔다
 const weekDays = () => { const now = new Date(); const day = (now.getDay() + 6) % 7; return [...Array(day + 1)].filter((_, i) => { const d = new Date(now); d.setDate(now.getDate() - i); return S.log[dayKey(d)]; }).length; };
-// 이번 주 일곱 칸. 게임을 하면 오늘 칸이 채워진다
+// 이번 주 일곱 칸: 한 날(초록 체크), 안 한 날(점선과 줄), 오늘(굵은 테두리), 아직 안 온 날과 쓰기 전(작은 점)
+const DASH = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 8h6"/></svg>';
 const week = () => {
   const now = new Date(); const day = (now.getDay() + 6) % 7;
-  return `<ol class="week" aria-label="${T.week}">${[...Array(7)].map((_, i) => { const d = new Date(now); d.setDate(now.getDate() - day + i); const on = !!S.log[dayKey(d)]; return `<li class="${on ? 'did' : ''} ${i === day ? 'now' : i > day ? 'soon' : ''}" ${i === day ? 'aria-current="date"' : ''}><i>${on ? CHECK : ''}</i><span aria-hidden="true">${dayName(i)}</span><span class="sr">${dayName(i, 'long')}${on ? `, ${T.did}` : ''}</span></li>`; }).join('')}</ol>`;
+  const began = Math.min(...Object.keys(S.log).map((k) => { const [y, m, d] = k.split('-').map(Number); return +new Date(y, m - 1, d); }));
+  return `<ol class="week" aria-label="${T.week}">${[...Array(7)].map((_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day + i); const on = !!S.log[dayKey(d)]; const is = i === day;
+    const how = on ? 'did' : is ? '' : i < day && +d >= began ? 'miss' : 'soon';
+    return `<li class="${how} ${is ? 'now' : ''}" ${is ? 'aria-current="date"' : ''}><i>${on ? CHECK : how === 'miss' ? DASH : ''}</i><span aria-hidden="true">${(is && T.todayS) || dayName(i)}</span><span class="sr">${dayName(i, 'long')}${on ? `, ${T.did}` : how === 'miss' ? `, ${T.didnt}` : ''}</span></li>`;
+  }).join('')}</ol>`;
 };
 
 /* 화면들 */
@@ -152,7 +158,7 @@ const screens = {
   me: () => {
     const rows = { you: [T.ages[S.age], T.genders[S.gender]].filter(Boolean).join(', ') || T.none, kind: S.kind.map((k) => T.kinds[k]).join(', '), minutes: T.min(S.minutes), intro: `${T.level} ${S.level}` };
     const n = weekDays();
-    return `<div class="pad">${head(T.tabs.me)}<section class="box"><h2>${n ? T.weekDid(n) : T.weekNone}</h2>${week()}</section>${ticket(rows)}<div class="ticket"><button data-a="games"><span>${T.freePlay}</span><b class="go-on">${NEXT}</b></button><button data-a="lang"><span>${T.language}</span><b>${T.self}</b></button></div><button class="link quiet" data-a="logout">${T.logout}</button></div>`;
+    return `<div class="pad">${head(T.tabs.me)}<section class="box"><h2>${n ? T.weekDid(n) : T.weekNone}</h2>${week()}<p class="key" aria-hidden="true"><span class="did"><i>${CHECK}</i>${T.did}</span><span class="miss"><i>${DASH}</i>${T.didnt}</span></p></section>${ticket(rows)}<div class="ticket"><button data-a="games"><span>${T.freePlay}</span><b class="go-on">${NEXT}</b></button><button data-a="lang"><span>${T.language}</span><b>${T.self}</b></button></div><button class="link quiet" data-a="logout">${T.logout}</button></div>`;
   },
 };
 const numArt = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-9 22 34)"><rect x="4" y="13" width="34" height="42" rx="9" fill="#e8590c"/><text x="21" y="45" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#fff">7</text></g><g transform="rotate(8 44 34)"><rect x="28" y="11" width="33" height="42" rx="9" fill="#ffc342"/><text x="44.500" y="43" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#191f28">3</text></g></svg>')}`;

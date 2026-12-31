@@ -248,7 +248,7 @@ img { display: block; }
 
 /* 게임 결과 */
 .win .mid { justify-content: safe center; } .cells, .pads { transform-origin: 50% 0; transition: transform .25s; } .win { position: relative; overflow: hidden; isolation: isolate; }
-.win .week { width: min(340px, 100%); margin-top: 34px; } .win .week li { color: #fff; } .win .week i { background: var(--gd); } .win .week .did i { background: #fff; } .win .week svg { stroke: var(--g); }
+.win .week { width: min(340px, 100%); margin-top: 34px; } .win .week li { color: #fff; } .win .week .soon i::before { background: rgb(255 255 255 / .55); } .win .week { --ok: #fff; --okc: var(--g); --rim: rgb(255 255 255 / .75); --bg: var(--g); --edge: rgb(255 255 255 / .55); } .win .week .did { color: #fff; }
 .again { min-height: 60px; font-size: 22px; font-weight: 850; }
 
 .done svg { width: 64px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .done { width: 104px; height: 104px; border-radius: 50%; background: #fff; color: var(--g); display: grid; place-items: center; margin-bottom: 22px; }
@@ -256,12 +256,15 @@ img { display: block; }
 /* 기록, 알림, 내 정보 */
 .box { border-radius: 26px; box-shadow: inset 0 0 0 2px var(--line); padding: 20px 18px 22px; } .box .week { margin: 16px 0 0; padding: 0; }
 .week { list-style: none; margin: 0 0 4px; padding: 0 4px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.week li { position: relative; display: grid; justify-items: center; gap: 4px; font-size: 18px; line-height: 1.2; color: var(--sub); }
-.week i { width: 34px; height: 34px; border-radius: 50%; background: var(--line); display: grid; place-items: center; }
-.week .now { color: var(--ink); font-weight: 900; } .week .now i { background: none; box-shadow: inset 0 0 0 3px var(--ink); }
-.week .soon { opacity: .55; }
-.week .did i { background: var(--g, var(--c)); box-shadow: none; } .week svg, .how svg { width: 20px; fill: none; stroke: #fff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
-.how svg { width: 24px; vertical-align: -4px; margin-inline-end: 6px; }
+.week li { position: relative; display: grid; justify-items: center; gap: 5px; font-size: 18px; line-height: 1.2; color: var(--sub); }
+.week { --ok: light-dark(#1f7a3a, #7fd098); --okc: light-dark(#fff, #12241a); } .key { --ok: light-dark(#1f7a3a, #7fd098); --okc: light-dark(#fff, #12241a); }
+.week i, .key i { width: min(36px, 100%); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
+.week svg, .key svg { width: 25px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.week .did i, .key .did i { background: var(--ok); color: var(--okc); } .week .did { color: var(--ink); font-weight: 850; }
+.week .miss i, .key .miss i { border: 2.5px dashed var(--rim); color: var(--rim); }
+.week .now { color: var(--ink); font-weight: 900; white-space: nowrap; } .week .now:not(.did) i { box-shadow: inset 0 0 0 4px var(--ink); } .week .now.did i { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ok); }
+.week .soon i::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: light-dark(var(--edge), #6b5d53); }
+.key { display: flex; justify-content: center; gap: 24px; margin-top: 18px; font-size: 18px; color: var(--sub); } .key span { display: flex; align-items: center; gap: 8px; } .key i { width: 26px; } .key svg { width: 17px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .toggle { justify-content: space-between; padding-right: 18px; }
 .switch { width: 66px; height: 38px; border-radius: 19px; background: var(--edge); position: relative; flex: none; transition: background .2s; }
