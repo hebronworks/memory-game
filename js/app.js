@@ -12,19 +12,21 @@ import { calm, leave, enter, pick, roll, deal, countUp, buzz, land, grow } from 
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
 const KEY = 'dotorio-onboarding-3';
-const ORDER = ['login', 'kind', 'intro', 'test', 'level', 'minutes', 'when', 'alarm', 'you', 'done', 'home', 'games', 'bell', 'me', 'game', 'play', 'win'];
+const ORDER = ['login', 'kind', 'intro', 'test', 'level', 'minutes', 'when', 'alarm', 'you', 'done', 'home', 'games', 'bell', 'me', 'game', 'play', 'win', 'walk', 'talk', 'day'];
 const TABS = ['home', 'bell', 'me']; // 아래쪽 메뉴
 const MAIN = [...TABS, 'games']; // 아래쪽 메뉴가 보이는 화면
+const AFTER = ['win', 'walk', 'talk', 'day']; // 기억 운동을 마친 뒤 이어지는 화면
+const HABITS = ['mind', 'walk', 'talk']; // 하루 습관 세 가지
 const STOPS = ['kind', 'intro', 'minutes', 'when', 'alarm', 'you']; // 위쪽 길에 보이는 여섯 정거장
 const stopOf = { test: 'intro', level: 'intro' };
-const fresh = () => ({ at: 'login', lang: /^ko/i.test(navigator.language) ? 'ko' : 'en', provider: '', kind: ['pic'], level: 0, minutes: 3, own: false, when: 'am', time: '09:00', days: [1, 1, 1, 1, 1, 1, 1], off: false, alarm: '', age: -1, gender: '', color: '#6741d9', mode: '', ready: false, log: {}, game: 'pic', from: 'home', lv: {}, seen: {}, last: { right: 0, from: 1, to: 1 } });
+const fresh = () => ({ at: 'login', lang: /^ko/i.test(navigator.language) ? 'ko' : 'en', provider: '', kind: ['pic'], level: 0, minutes: 3, own: false, when: 'am', time: '09:00', days: [1, 1, 1, 1, 1, 1, 1], off: false, alarm: '', age: -1, gender: '', color: '#6741d9', mode: '', ready: false, log: {}, habit: {}, asked: '', game: 'pic', from: 'home', lv: {}, seen: {}, last: { right: 0, from: 1, to: 1 } });
 const TIMES = { am: '09:00', noon: '12:30', pm: '19:00' };
 
 let S = fresh();
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* 저장이 막힌 브라우저 */ }
 if (!ORDER.includes(S.at)) S.at = 'login';
 // 설정을 마치고 로그인한 사람은 첫 설정으로 되돌아가지 않는다
-const inside = (at) => (at === 'play' ? 'game' : S.ready && S.provider && ![...MAIN, 'game', 'win'].includes(at) ? 'home' : at); // 하던 게임은 준비 화면부터 다시
+const inside = (at) => (at === 'play' ? 'game' : S.ready && S.provider && ![...MAIN, 'game', ...AFTER].includes(at) ? 'home' : at); // 하던 게임은 준비 화면부터 다시
 S.at = inside(S.at);
 let T = TEXT[S.lang];
 let run = 0;         // 화면을 떠나면 진행 중이던 문제를 멈춘다
@@ -57,7 +59,8 @@ const TAB = {
   me: line('<circle cx="12" cy="8" r="4"/><path d="M4.500 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/>'),
 };
 // 게임마다 색과 움직이는 그림이 다르다. 게임을 추가할 때 여기에 한 줄을 더한다
-const HUE = { pic: 'var(--c)', num: '#c2410c', path: '#2b7a3e', beat: '#0b7285' };
+const HUE = { pic: 'var(--c)', num: '#c2410c', path: '#2b7a3e', beat: '#0b7285', walk: '#2b7a3e', talk: '#b0246a' };
+const solo = (h) => `<span class="solo">${img(h === 'walk' ? 'shoe' : 'talk')}</span>`;
 const demoOf = {
   pic: () => `<div class="trio">${TRIO.map((v, i) => tile(v, i)).join('')}</div>`,
   num: () => `<div class="trio">${[7, 3, 9].map((v, i) => tile(v, i)).join('')}</div>`,
@@ -66,10 +69,16 @@ const demoOf = {
 };
 const today = () => dailyGame(new Date(), S.kind, KINDS);
 const doneToday = (k) => { const d = S.log[dayKey(new Date())]; return k ? Array.isArray(d) && d.includes(k) : !!d; };
+const did = (h) => (h === 'mind' ? doneToday() : !!S.habit[dayKey(new Date())]?.[h]);
+const nextHabit = () => HABITS.find((h) => !did(h));
+// 기억 운동을 마치면 하루에 한 번만 이어서 묻는다. 그 뒤로는 홈 카드에서 기다린다
+const toAsk = () => (S.asked === dayKey(new Date()) ? '' : HABITS.slice(1).find((h) => !did(h)) || '');
+const trip = () => `<span class="trip">${HABITS.map((h) => `<span class="${did(h) ? 'ok' : ''}">${did(h) ? CHECK : ''}${T.short[h]}${did(h) ? `<span class="sr">${T.did}</span>` : ''}</span>`).join('')}</span>`;
+const question = (h) => `<div class="ready ask" style="--g:${HUE[h]}"><div class="mid"><span class="stage" aria-hidden="true">${solo(h)}</span><h1 tabindex="-1">${T.asks[h]}</h1><p>${T.whys[h]}</p></div><div class="foot"><button class="go start" data-yes="${h}">${T.yes[h]}</button><button class="again" data-later="${h}">${T.notYet}</button></div></div>`;
 // 이번 주 일곱 칸. 게임을 하면 오늘 칸이 채워진다
 const week = () => {
   const now = new Date(); const day = (now.getDay() + 6) % 7;
-  return `<ol class="week" aria-label="${T.week}">${[...Array(7)].map((_, i) => { const d = new Date(now); d.setDate(now.getDate() - day + i); const did = !!S.log[dayKey(d)]; return `<li class="${did ? 'did' : ''} ${i === day ? 'now' : ''}" ${i === day ? 'aria-current="date"' : ''}><i>${did ? CHECK : ''}</i><span aria-hidden="true">${dayName(i)}</span><span class="sr">${dayName(i, 'long')}${did ? `, ${T.did}` : ''}</span></li>`; }).join('')}</ol>`;
+  return `<ol class="week" aria-label="${T.week}">${[...Array(7)].map((_, i) => { const d = new Date(now); d.setDate(now.getDate() - day + i); const on = !!S.log[dayKey(d)]; return `<li class="${on ? 'did' : ''} ${i === day ? 'now' : ''}" ${i === day ? 'aria-current="date"' : ''}><i>${on ? CHECK : ''}</i><span aria-hidden="true">${dayName(i)}</span><span class="sr">${dayName(i, 'long')}${on ? `, ${T.did}` : ''}</span></li>`; }).join('')}</ol>`;
 };
 
 /* 화면들 */
@@ -105,13 +114,15 @@ const screens = {
     return `<div class="pad mid">${bits}<div class="hero seal" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M17 33l10.500 10.500L47.500 22" pathLength="1"/></svg></div>${head(T.doneTitle)}${ticket(rows)}</div>${foot(T.play, { a: 'home' })}`;
   },
 
-  // 홈에는 오늘 할 게임 하나만 크게 둔다. 게임이 늘어도 이 화면은 그대로다
+  // 홈에는 지금 할 습관 하나만 크게 둔다: 기억 운동 → 걷기 → 안부. 하나를 마치면 카드가 다음 것으로 바뀐다
   home: () => {
-    const k = today(); const again = doneToday(k);
-    return `<div class="pad home" style="--g:${HUE[k]}"><h1 tabindex="-1">${doneToday() ? T.homeDone : T.homeTitle}</h1>${week()}
-      <button class="game big" data-now="${k}" style="--g:${HUE[k]}"><span class="stage" aria-hidden="true">${demoOf[k]()}</span><b>${T.games[k]}</b><span class="how">${again ? `${CHECK}${T.didIt}` : T.how[k]}</span><span class="cta">${again ? T.onceMore : T.start}</span></button>
+    const h = nextHabit(); const k = today(); const again = !h && doneToday(k); const ask = h === 'walk' || h === 'talk';
+    const name = ask ? T.habits[h] : T.games[k];
+    return `<div class="pad home" style="--g:${ask ? HUE[h] : HUE[k]}"><h1 tabindex="-1">${h ? T.homeTitles[h] : T.homeDone}</h1>${week()}
+      <button class="game big" ${ask ? `data-ask="${h}"` : `data-now="${k}"`} style="--g:${ask ? HUE[h] : HUE[k]}">${trip()}<span class="stage" aria-hidden="true">${ask ? solo(h) : demoOf[k]()}</span><b>${name}</b><span class="how">${ask ? T.tips[h] : again ? `${CHECK}${T.didIt}` : T.how[k]}</span><span class="cta">${ask ? T.answer : again ? T.onceMore : T.start}</span></button>
       <button class="more" data-a="games">${T.moreGames}${NEXT}</button></div>`;
   },
+
   // 모든 게임을 같은 크기로. 누르면 바로 그 게임이 열린다
   games: () => `<div class="pad list"><button class="out" data-a="home">${BACK}${T.tabs.home}</button><h1 tabindex="-1">${T.gamesTitle}</h1>${KINDS.map((k) => `<button class="pickone" data-game="${k}" style="--g:${HUE[k]}"><span class="plate">${kindArt(k)}</span><span class="name"><b>${T.games[k]}</b>${T.how[k]}</span>${NEXT}</button>`).join('')}</div>`,
 
@@ -126,9 +137,13 @@ const screens = {
 
   win: () => {
     const { right, from, to } = S.last;
-    const bits = [...Array(26)].map((_, i) => `<i class="bit" style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * 0.09}s;background:${['#ffc342', '#fff', '#fb8890', '#76e4b8'][i % 4]}"></i>`).join('');
-    return `<div class="ready win" style="--g:${HUE[S.game]}"><div class="mid">${bits}<h1 tabindex="-1">${T.winTitle}</h1>${right ? `<p class="score"><b>${right}</b>${T.winScore(right)}</p>` : ''}<p>${to > from ? T.winUp(to) : T.winSub}</p>${week()}</div><div class="foot"><button class="go start" data-a="home">${T.goHome}</button><button class="again" data-a="play">${T.onceMore}</button></div></div>`;
+    return `<div class="ready win" style="--g:${HUE[S.game]}"><div class="mid">${confetti()}<span class="done" aria-hidden="true">${CHECK}</span><h1 tabindex="-1">${T.winTitle}</h1><p>${to > from ? T.winUp(to) : right ? T.winScore(right) : T.winSub}</p>${week()}</div><div class="foot"><button class="go start" data-a="after">${toAsk() ? T.goOn : T.goHome}</button><button class="again" data-a="play">${T.onceMore}</button></div></div>`;
   },
+
+  // 생활 습관은 한 번에 하나만 묻는다. '아직이요'라고 하면 홈 카드에 남겨 둔다
+  walk: () => question('walk'),
+  talk: () => question('talk'),
+  day: () => `<div class="ready win" style="--g:var(--c)"><div class="mid">${confetti()}<h1 tabindex="-1">${T.dayTitle}</h1><ul class="three">${HABITS.map((h) => `<li><i>${CHECK}</i>${T.habits[h]}</li>`).join('')}</ul><p>${T.winSub}</p></div><div class="foot"><button class="go start" data-a="home">${T.goHome}</button></div></div>`,
 
   bell: () => `<div class="pad">${head(T.tabs.bell)}<button class="row toggle" role="switch" aria-checked="${!S.off}" data-a="toggle"><span>${T.remind}</span><i class="switch"></i></button>
     ${S.off ? `<p class="sub">${T.offSub}</p>` : `<div class="ticket"><button data-edit="when"><span>${T.rows.when}</span><b>${whenText()}</b></button></div><h2>${T.howRing}</h2><div class="stack">${['ring', 'nudge'].map((k) => row(`data-alarm="${k}"`, S.alarm === k, `<span>${T[k]}<small>${T[`${k}D`]}</small></span>`)).join('')}</div>`}</div>`,
@@ -141,6 +156,7 @@ const screens = {
 const numArt = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-9 22 34)"><rect x="4" y="13" width="34" height="42" rx="9" fill="#e8590c"/><text x="21" y="45" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#fff">7</text></g><g transform="rotate(8 44 34)"><rect x="28" y="11" width="33" height="42" rx="9" fill="#ffc342"/><text x="44.500" y="43" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#191f28">3</text></g></svg>')}`;
 
 const SIGN = { google: GOOGLE, apple: APPLE, kakao: KAKAO };
+const confetti = () => [...Array(26)].map((_, i) => `<i class="bit" style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * 0.09}s;background:${['#ffc342', '#fff', '#fb8890', '#76e4b8'][i % 4]}"></i>`).join('');
 const TRIO = ['fish', 'strawberry', 'donut'];
 const CONFETTI = ['var(--c)', '#ffc342', '#30b6b6', '#fb8890', '#02a262'];
 
@@ -184,6 +200,15 @@ function finish(r) {
   sfx.win(); go('win', true);
 }
 
+// 걷기, 안부에 답했을 때
+function answer(h, yes) {
+  const day = dayKey(new Date()); const chain = S.asked !== day;
+  if (yes) { S.habit = { [day]: { ...S.habit[day], [h]: 1 } }; sfx.yes(); }
+  if (chain && h === 'walk' && !did('talk')) return go('talk', true); // 운동 뒤에 이어서 묻는 중
+  S.asked = day;
+  if (yes && !nextHabit()) { sfx.win(); go('day', true); } else go('home', true);
+}
+
 /* 이동 */
 function render() {
   dispatchEvent(new Event('screen'));
@@ -207,7 +232,7 @@ function render() {
 function show(from) {
   const tab = MAIN.includes(S.at); const was = MAIN.includes(from);
   const dir = was && editing ? 1 : tab && !was && !['login', 'done'].includes(from) ? -1 : ORDER.indexOf(S.at) < ORDER.indexOf(from) ? -1 : 1;
-  if (['game', 'play'].includes(S.at) && from0) { const old = view.firstElementChild; render(); grow(view, old, from0); from0 = null; return; }
+  if (['game', 'play', 'walk', 'talk'].includes(S.at) && from0) { const old = view.firstElementChild; render(); grow(view, old, from0); from0 = null; return; }
   leave(view, dir); render(); enter(view, dir);
   if (S.at === 'win') setTimeout(() => pick(view.querySelector('.now i')), 500);
   if (was && TABS.includes(S.at)) pick(document.querySelector(`#tabs [data-tab=${S.at}] i`));
@@ -249,6 +274,7 @@ const acts = {
   async quit() { const me = run; const r = await view.querySelector('.play').askQuit?.(); if (!r || me !== run) return; if (r.rounds >= 3) finish(r); else acts.leave(); },
   home() { S.ready = true; go('home', true); },
   games() { go('games'); },
+  after() { go(toAsk() || 'home', true); },
   leave() { go(S.from === 'games' ? 'games' : 'home', true); },
   toggle() { S.off = !S.off; S.alarm ||= 'nudge'; redraw('[data-a=toggle]'); },
   logout() { S.provider = ''; go('login', true); },
@@ -296,6 +322,8 @@ view.addEventListener('click', (e) => {
   else if (d.gender) { S.gender = S.gender === d.gender ? '' : d.gender; redraw(`[data-gender=${d.gender}]`); }
   else if (d.edit) { editing = S.at; go(d.edit); }
   else if (d.game) { from0 = b.getBoundingClientRect(); S.game = d.game; S.from = S.at; sfx.next(); go('game'); }
+  else if (d.ask) { from0 = b.getBoundingClientRect(); S.asked = dayKey(new Date()); go(d.ask); }
+  else if (d.yes || d.later) answer(d.yes || d.later, !!d.yes);
   else if (d.now) { from0 = b.getBoundingClientRect(); S.game = d.now; S.from = 'home'; sfx.next(); go('play'); }
 });
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.tab !== S.at) { buzz(); sfx.tap(); go(b.dataset.tab); } });
@@ -311,7 +339,7 @@ panel({
   screens: ORDER,
   state: () => S,
   jump(at) {
-    editing = ''; const main = [...MAIN, 'game', 'play', 'win'].includes(at); if (at === 'win' && !S.last.right) S.last = { right: 8, from: 4, to: 5 };
+    editing = ''; const main = [...MAIN, 'game', 'play', ...AFTER].includes(at); if (at === 'win' && !S.last.right) S.last = { right: 8, from: 4, to: 5 };
     if (main || at === 'level' || at === 'done') S.level ||= 4;
     if ((main || at === 'done') && !S.off) S.alarm ||= 'ring';
     if (main) { S.ready = true; S.provider ||= T.signs[0]; }
