@@ -161,7 +161,7 @@ img { display: block; }
 .game { --gd: color-mix(in oklab, var(--g) 76%, #000); --gl: color-mix(in oklab, var(--g) 30%, #fff); width: 100%; background: var(--g); color: #fff; box-shadow: 0 7px 0 var(--gd); margin-bottom: 7px; transition: transform .06s, box-shadow .06s; }
 .game:active { transform: translateY(7px); box-shadow: 0 0 0 var(--gd); }
 .big { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 16px 16px; border-radius: 32px; }
-.big .stage { height: clamp(92px, 15.5vh, 136px); margin-block: auto; } .big .stage .trio { width: 100%; gap: 9px; } .big .stage .front img { padding: 9%; }
+.big .stage { height: clamp(100px, 18vh, 156px); margin-block: auto; } .big .stage .trio { width: 100%; gap: 9px; } .big .stage .front img { padding: 9%; }
 .big b { font-size: 44px; font-weight: 900; letter-spacing: -.035em; line-height: 1.15; margin-top: 12px; text-wrap: balance; }
 .how { font-size: 22px; margin: 6px 0 18px; }
 .cta { width: 100%; min-height: 76px; display: grid; place-items: center; border-radius: 22px; background: #fff; color: var(--gd); font-size: 30px; font-weight: 900; }
@@ -238,7 +238,7 @@ img { display: block; }
 .again { min-height: 60px; font-size: 22px; font-weight: 850; }
 
 /* 하루 습관 세 가지 */
-.trip { display: flex; gap: 8px; } .trip > span { display: flex; align-items: center; gap: 4px; padding: 4px 13px; border-radius: 12px; font-size: 18px; font-weight: 800; background: color-mix(in oklab, #000 24%, var(--g)); }
+.trip { display: flex; gap: 8px; } .trip > span { display: flex; align-items: center; gap: 4px; padding: 4px 13px; border-radius: 14px; font-size: 22px; font-weight: 800; background: color-mix(in oklab, #000 24%, var(--g)); }
 .trip > .ok { background: #fff; color: var(--gd); } .trip svg, .three svg, .done svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .stage { grid-template-rows: 100%; } .solo { position: relative; height: 100%; aspect-ratio: 1; border-radius: 28px; background: #fff; box-shadow: 0 6px 0 var(--gl); } .solo img { position: absolute; inset: 13%; width: 74%; height: 74%; }
 .ask h1 { font-size: 38px; } .ask .stage { height: 160px; } .ask .solo { border-radius: 36px; }
@@ -246,12 +246,13 @@ img { display: block; }
 .three { list-style: none; margin: 28px 0 14px; padding: 0; display: grid; gap: 12px; width: min(300px, 100%); } .three li { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 20px; background: var(--gd); font-size: 24px; font-weight: 850; } .three i { width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--g); display: grid; place-items: center; } .three svg { width: 24px; }
 
 /* 기록, 알림, 내 정보 */
-.box { border-radius: 26px; box-shadow: inset 0 0 0 2px var(--line); padding: 20px 18px 22px; } .box .steps { width: 100%; height: 130px; margin: 14px 0 0; }
+.box { border-radius: 26px; box-shadow: inset 0 0 0 2px var(--line); padding: 20px 18px 22px; } .box .week { margin: 16px 0 0; padding: 0; }
 .week { list-style: none; margin: 0 0 4px; padding: 0 4px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .week li { position: relative; display: grid; justify-items: center; gap: 4px; font-size: 18px; line-height: 1.2; color: var(--sub); }
 .week i { width: 34px; height: 34px; border-radius: 50%; background: var(--line); display: grid; place-items: center; }
 .week .now { color: var(--ink); font-weight: 900; } .week .now i { background: none; box-shadow: inset 0 0 0 3px var(--ink); }
-.week .did i { background: var(--g); box-shadow: none; } .week svg, .how svg { width: 20px; fill: none; stroke: #fff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.week .soon { opacity: .55; }
+.week .did i { background: var(--g, var(--c)); box-shadow: none; } .week svg, .how svg { width: 20px; fill: none; stroke: #fff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .how svg { width: 24px; vertical-align: -4px; margin-inline-end: 6px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .toggle { justify-content: space-between; padding-right: 18px; }
@@ -323,5 +324,5 @@ img { display: block; }
   #tabs button { min-height: 54px; } #tabs svg { width: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .hint { animation: none !important; outline: 5px solid #ffb800; outline-offset: 4px; } }
-@media (max-height: 740px) { .trip > span { font-size: 17px; padding: 2px 11px; } .big .stage { height: clamp(76px, 13.5vh, 110px); } .done { width: 76px; height: 76px; margin-bottom: 12px; } .done svg { width: 46px; } .win h1, .ask h1 { font-size: 32px; } .win .week { margin-top: 18px; } }
+@media (max-height: 740px) { .trip > span { font-size: 20px; padding: 3px 12px; } .big .stage { height: clamp(96px, 17vh, 124px); } .done { width: 76px; height: 76px; margin-bottom: 12px; } .done svg { width: 46px; } .win h1, .ask h1 { font-size: 32px; } .win .week { margin-top: 18px; } }
 @media (max-height: 500px) { .done { display: none; } .three { grid-template-columns: repeat(3, auto); width: auto; margin: 14px 0 8px; } .ask .stage { height: 84px; margin-bottom: 10px; } .ask .solo { border-radius: 22px; } }

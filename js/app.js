@@ -75,10 +75,11 @@ const nextHabit = () => HABITS.find((h) => !did(h));
 const toAsk = () => (S.asked === dayKey(new Date()) ? '' : HABITS.slice(1).find((h) => !did(h)) || '');
 const trip = () => `<span class="trip">${HABITS.map((h) => `<span class="${did(h) ? 'ok' : ''}">${did(h) ? CHECK : ''}${T.short[h]}${did(h) ? `<span class="sr">${T.did}</span>` : ''}</span>`).join('')}</span>`;
 const question = (h) => `<div class="ready ask" style="--g:${HUE[h]}"><div class="mid"><span class="stage" aria-hidden="true">${solo(h)}</span><h1 tabindex="-1">${T.asks[h]}</h1><p>${T.whys[h]}</p></div><div class="foot"><button class="go start" data-yes="${h}">${T.yes[h]}</button><button class="again" data-later="${h}">${T.notYet}</button></div></div>`;
+const weekDays = () => { const now = new Date(); const day = (now.getDay() + 6) % 7; return [...Array(day + 1)].filter((_, i) => { const d = new Date(now); d.setDate(now.getDate() - i); return S.log[dayKey(d)]; }).length; };
 // 이번 주 일곱 칸. 게임을 하면 오늘 칸이 채워진다
 const week = () => {
   const now = new Date(); const day = (now.getDay() + 6) % 7;
-  return `<ol class="week" aria-label="${T.week}">${[...Array(7)].map((_, i) => { const d = new Date(now); d.setDate(now.getDate() - day + i); const on = !!S.log[dayKey(d)]; return `<li class="${on ? 'did' : ''} ${i === day ? 'now' : ''}" ${i === day ? 'aria-current="date"' : ''}><i>${on ? CHECK : ''}</i><span aria-hidden="true">${dayName(i)}</span><span class="sr">${dayName(i, 'long')}${on ? `, ${T.did}` : ''}</span></li>`; }).join('')}</ol>`;
+  return `<ol class="week" aria-label="${T.week}">${[...Array(7)].map((_, i) => { const d = new Date(now); d.setDate(now.getDate() - day + i); const on = !!S.log[dayKey(d)]; return `<li class="${on ? 'did' : ''} ${i === day ? 'now' : i > day ? 'soon' : ''}" ${i === day ? 'aria-current="date"' : ''}><i>${on ? CHECK : ''}</i><span aria-hidden="true">${dayName(i)}</span><span class="sr">${dayName(i, 'long')}${on ? `, ${T.did}` : ''}</span></li>`; }).join('')}</ol>`;
 };
 
 /* 화면들 */
@@ -118,7 +119,7 @@ const screens = {
   home: () => {
     const h = nextHabit(); const k = today(); const again = !h && doneToday(k); const ask = h === 'walk' || h === 'talk';
     const name = ask ? T.habits[h] : T.games[k];
-    return `<div class="pad home" style="--g:${ask ? HUE[h] : HUE[k]}"><h1 tabindex="-1">${h ? T.homeTitles[h] : T.homeDone}</h1>${week()}
+    return `<div class="pad home" style="--g:${ask ? HUE[h] : HUE[k]}"><h1 tabindex="-1">${h ? T.homeTitles[h] : T.homeDone}</h1>
       <button class="game big" ${ask ? `data-ask="${h}"` : `data-now="${k}"`} style="--g:${ask ? HUE[h] : HUE[k]}">${trip()}<span class="stage" aria-hidden="true">${ask ? solo(h) : demoOf[k]()}</span><b>${name}</b><span class="how">${ask ? T.tips[h] : again ? `${CHECK}${T.didIt}` : T.how[k]}</span><span class="cta">${ask ? T.answer : again ? T.onceMore : T.start}</span></button>
       <button class="more" data-a="games">${T.moreGames}${NEXT}</button></div>`;
   },
@@ -150,7 +151,8 @@ const screens = {
 
   me: () => {
     const rows = { you: [T.ages[S.age], T.genders[S.gender]].filter(Boolean).join(', ') || T.none, kind: S.kind.map((k) => T.kinds[k]).join(', '), minutes: T.min(S.minutes), intro: `${T.level} ${S.level || 1}` };
-    return `<div class="pad">${head(T.tabs.me)}${ticket(rows)}<div class="ticket"><button data-a="lang"><span>${T.language}</span><b>${T.self}</b></button></div><button class="link quiet" data-a="logout">${T.logout}</button></div>`;
+    const n = weekDays();
+    return `<div class="pad">${head(T.tabs.me)}<section class="box"><h2>${n ? T.weekDid(n) : T.weekNone}</h2>${week()}</section>${ticket(rows)}<div class="ticket"><button data-a="lang"><span>${T.language}</span><b>${T.self}</b></button></div><button class="link quiet" data-a="logout">${T.logout}</button></div>`;
   },
 };
 const numArt = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-9 22 34)"><rect x="4" y="13" width="34" height="42" rx="9" fill="#e8590c"/><text x="21" y="45" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#fff">7</text></g><g transform="rotate(8 44 34)"><rect x="28" y="11" width="33" height="42" rx="9" fill="#ffc342"/><text x="44.500" y="43" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#191f28">3</text></g></svg>')}`;
