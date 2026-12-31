@@ -153,22 +153,37 @@ img { display: block; }
 
 .opts.done button:not(.on) { opacity: .35; transition: opacity .2s; }
 
-/* 홈: 오늘 할 게임 하나. 색은 게임에만 쓰고, 글자는 네 가지 크기(44, 30, 22, 18)만 쓴다 */
-.home { gap: 14px; padding: calc(24px + env(safe-area-inset-top)) 20px 16px; }
-.home h1, .list h1 { font-size: 30px; padding-inline: 4px; }
+/* 홈: 단계를 깨며 내려가는 길. 위에는 지금 레벨, 아래에는 시작하기 하나 */
+.way { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.way header { flex: none; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 12px; padding: calc(16px + env(safe-area-inset-top)) 22px 16px; background: var(--c); color: var(--on); }
+.way h1 { font-size: 34px; font-weight: 950; } .way header p { font-size: 19px; }
+.sum { display: flex; align-items: center; gap: 6px; } .sum b { font-size: 30px; font-weight: 900; } .sum svg { width: 36px; fill: #ffd24a; }
+.gauge { grid-column: 1 / -1; height: 14px; border-radius: 7px; background: color-mix(in oklab, #000 28%, var(--c)); overflow: hidden; } .gauge b { display: block; height: 100%; border-radius: 7px; background: #ffd24a; }
+.road { position: relative; gap: 26px; padding: 18px 20px 28px; }
+.road section { display: grid; gap: 14px; } .road h2 { justify-content: center; font-size: 22px; font-weight: 900; color: var(--sub); } .road h2::before, .road h2::after { content: ""; flex: 1; height: 2px; background: var(--line); }
+.road .off { gap: 8px; font-size: 20px; } .road .off svg { width: 22px; } .road .off::before, .road .off::after { visibility: hidden; }
+.road ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.road li { padding-left: calc(var(--x) * clamp(12px, 5vw, 26px)); }
+.road button { display: flex; align-items: center; gap: 16px; text-align: start; width: 100%; }
+.disc { position: relative; width: 84px; height: 78px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--g); box-shadow: 0 8px 0 color-mix(in oklab, var(--g) 70%, #000); margin-bottom: 8px; transition: transform .06s; }
+.road button:active .disc { transform: translateY(6px); } .disc img { width: 54px; height: 54px; padding: 6px; border-radius: 17px; background: #fff; }
+.disc u { position: absolute; right: -4px; bottom: -8px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #ffd24a; color: #33271f; box-shadow: 0 0 0 4px var(--bg); }
+.disc u svg, .off svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .disc u svg { width: 20px; }
+.lab b { display: block; font-size: 24px; font-weight: 900; letter-spacing: -.02em; line-height: 1.25; } .lab small { font-size: 18px; color: var(--sub); }
+.now .disc { width: 100px; height: 92px; } .now .disc img { width: 64px; height: 64px; } .now .disc::before { content: ""; position: absolute; inset: -9px -9px -16px; border-radius: 50%; border: 5px solid var(--g); animation: here 1.6s ease-in-out infinite; }
+@keyframes here { 50% { transform: scale(1.07); opacity: .45; } }
+.now .lab b { font-size: 28px; } .now small { color: light-dark(var(--g), var(--ink)); font-weight: 850; font-size: 19px; }
+.past .disc { background: color-mix(in oklab, var(--g) 45%, var(--bg)); box-shadow: 0 8px 0 color-mix(in oklab, var(--g) 60%, var(--bg)); }
+.shut .disc { background: var(--line); box-shadow: 0 8px 0 var(--edge); } .shut .disc img { opacity: .4; filter: grayscale(1); } .shut u { background: var(--sub); color: var(--bg); } .shut b { color: var(--sub); }
+.srow { display: inline-flex; gap: 3px; } .srow svg { width: 26px; display: block; fill: var(--line); } .srow .on svg { fill: #ffb800; }
+.ready .srow { gap: 8px; margin: 18px 0 6px; } .ready .srow svg { width: 52px; fill: var(--gd); } .ready .srow .on svg { fill: #ffd24a; } .win .srow svg { width: 84px; } .win .srow i:nth-child(2) { transform: translateY(-14px); } .win .srow { margin-bottom: 18px; }
+.way .foot { padding: 12px 20px 14px; border-top: 2px solid var(--line); } .way .go { min-height: 68px; font-size: 26px; background: var(--g, var(--c)); color: #fff; box-shadow: 0 5px 0 color-mix(in oklab, var(--g, var(--c)) 74%, #000); } .way .go:active { box-shadow: none; }
+.now button { gap: 26px; } .ready .meta + h1 { margin-top: 14px; }
+.toast { position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 112px; background: light-dark(#33271f, #fbf6f1); color: light-dark(#fff, #33271f); border-radius: 18px; padding: 16px; text-align: center; font-size: 20px; animation: in .2s; }
+.next { width: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .go-on { display: grid; }
+.list h1 { font-size: 30px; padding-inline: 4px; }
 .pad h2 { margin: 0; font-size: 22px; font-weight: 850; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .pad h2 span { font-size: 18px; font-weight: 700; color: var(--sub); }
-.game { --gd: color-mix(in oklab, var(--g) 76%, #000); --gl: color-mix(in oklab, var(--g) 30%, #fff); width: 100%; background: var(--g); color: #fff; box-shadow: 0 7px 0 var(--gd); margin-bottom: 7px; transition: transform .06s, box-shadow .06s; }
-.game:active { transform: translateY(7px); box-shadow: 0 0 0 var(--gd); }
-.big { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 16px 16px; border-radius: 32px; }
-.big .stage { height: clamp(100px, 18vh, 156px); margin-block: auto; } .big .stage .trio { width: 100%; gap: 9px; } .big .stage .front img { padding: 9%; }
-.big b { font-size: 44px; font-weight: 900; letter-spacing: -.035em; line-height: 1.15; margin-top: 12px; text-wrap: balance; }
-.how { font-size: 22px; margin: 6px 0 18px; }
-.cta { width: 100%; min-height: 76px; display: grid; place-items: center; border-radius: 22px; background: #fff; color: var(--gd); font-size: 30px; font-weight: 900; }
-.next { width: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.more { min-height: 64px; width: 100%; border-radius: 20px; box-shadow: inset 0 0 0 2px var(--rim); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 22px; font-weight: 850; transition: transform .06s; }
-.more:active, .pickone:active { transform: scale(.98); }
-
 /* 다른 게임: 네 개를 같은 크기로 */
 .list { gap: 14px; padding: calc(8px + env(safe-area-inset-top)) 20px 20px; } .list h1 { margin-bottom: 4px; }
 .pickone { flex: 1 0 auto; max-height: 132px; min-height: 104px; width: 100%; display: flex; align-items: center; gap: 16px; padding: 12px 14px; border-radius: 26px; box-shadow: inset 0 0 0 2px var(--rim); text-align: start; transition: transform .06s; }
@@ -238,8 +253,10 @@ img { display: block; }
 .again { min-height: 60px; font-size: 22px; font-weight: 850; }
 
 /* 하루 습관 세 가지 */
-.trip { display: flex; gap: 8px; } .trip > span { display: flex; align-items: center; gap: 4px; padding: 4px 13px; border-radius: 14px; font-size: 22px; font-weight: 800; background: color-mix(in oklab, #000 24%, var(--g)); }
-.trip > .ok { background: #fff; color: var(--gd); } .trip svg, .three svg, .done svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.trip { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 20px; border-bottom: 2px solid var(--line); }
+.trip > * { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; border-radius: 16px; font-size: 20px; font-weight: 850; box-shadow: inset 0 0 0 2px var(--line); color: var(--sub); }
+.trip > button { color: var(--ink); box-shadow: inset 0 0 0 2px var(--rim); } .trip img { width: 28px; height: 28px; } .trip > .ok { background: light-dark(#dff0e2, #223a29); color: light-dark(#1f5c2d, #a9dcb5); box-shadow: none; }
+.trip svg, .three svg, .done svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .stage { grid-template-rows: 100%; } .solo { position: relative; height: 100%; aspect-ratio: 1; border-radius: 28px; background: #fff; box-shadow: 0 6px 0 var(--gl); } .solo img { position: absolute; inset: 13%; width: 74%; height: 74%; }
 .ask h1 { font-size: 38px; } .ask .stage { height: 160px; } .ask .solo { border-radius: 36px; }
 .done { width: 104px; height: 104px; border-radius: 50%; background: #fff; color: var(--g); display: grid; place-items: center; margin-bottom: 22px; } .done svg { width: 64px; }
@@ -291,7 +308,6 @@ img { display: block; }
 
 @media (max-height: 690px) { h1 { font-size: 28px; } .pad { gap: 14px; padding-top: 12px; } .card { padding: 14px 10px 12px; } .card img { width: 66px; height: 66px; } .stack { gap: 11px; } .row { min-height: 64px; font-size: 20px; } .scene, .scene.ring { height: 118px; } .bell img { width: 70px; height: 70px; } .trio { height: 100px; } .lv { font-size: 48px; } .logo { font-size: 56px; margin-top: 24px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; } .bit { display: none; } .flip { transition-delay: 0s !important; } }
-@media (max-height: 740px) { .home { gap: 9px; padding-top: 14px; padding-bottom: 10px; } .home h1 { font-size: 26px; } .week i { width: 28px; height: 28px; } .week li { gap: 2px; } .big { padding-top: 14px; } .big b { font-size: 38px; margin-top: 8px; } .how { margin: 2px 0 10px; } .cta { min-height: 64px; } .more { min-height: 56px; } }
 
 /* 태블릿과 컴퓨터: 휴대폰 너비로 고정하고 가운데에 둔다. 테두리나 둥근 틀은 두지 않는다 */
 @media (min-width: 500px) and (min-height: 501px) {
@@ -316,7 +332,8 @@ img { display: block; }
   .field { grid-area: 2 / 2 / 4 / 3; padding: 14px 24px 16px; gap: 10px; }
   .field:has(.shelf) { display: grid; grid-template: minmax(0, 1fr) 12px / minmax(0, 1fr) 168px; }
   .field .shelf { min-height: 0; } .field .opts { grid-area: 1 / 2 / 3 / 3; grid-template-columns: 1fr 1fr; align-content: center; } .field .left { grid-area: 2 / 1; }
-  .field .front img, .big .stage .front img { padding: 6px; }
+  .way { display: grid; grid-template: auto auto 1fr / 260px minmax(0, 1fr); } .way .road { grid-area: 1 / 2 / 4 / 3; } .way .foot { align-self: end; border: 0; } .way .trip { border: 0; gap: 5px; padding: 8px 12px; align-self: start; } .trip > * { font-size: 18px; } .trip img { display: none; } .way header p { font-size: 17px; } .win .week { display: none; }
+  .field .front img { padding: 6px; }
   .sheet { inset: 56px auto 0 0; width: 254px; align-content: end; padding: 12px 16px 16px; border-radius: 0; } .sheet.ask { inset: auto 0 0; width: auto; } .sheet .say { flex-wrap: wrap; } .say b { font-size: 24px; } .win .week { margin-top: 12px; }
   .win h1 { font-size: 28px; } .ready   .cells { width: auto; height: 100%; } .cells .first { font-size: 16px; } .cells button { font-size: 24px; }
   .pads { gap: 10px; } .pads.n3 { grid-template-columns: repeat(3, 1fr); } .pads button { min-height: 56px; border-radius: 22px; } .pads svg { width: 40px; height: 40px; }
@@ -324,5 +341,5 @@ img { display: block; }
   #tabs button { min-height: 54px; } #tabs svg { width: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .hint { animation: none !important; outline: 5px solid #ffb800; outline-offset: 4px; } }
-@media (max-height: 740px) { .trip > span { font-size: 20px; padding: 3px 12px; } .big .stage { height: clamp(96px, 17vh, 124px); } .done { width: 76px; height: 76px; margin-bottom: 12px; } .done svg { width: 46px; } .win h1, .ask h1 { font-size: 32px; } .win .week { margin-top: 18px; } }
+@media (max-height: 740px) { .way header { padding-block: 10px; gap: 6px 12px; } .way h1 { font-size: 28px; } .trip { padding-block: 8px; } .way .foot { padding-block: 8px 10px; } .way .go { min-height: 60px; } .win .srow svg { width: 64px; } .done { width: 76px; height: 76px; margin-bottom: 12px; } .done svg { width: 46px; } .win h1, .ask h1 { font-size: 32px; } .win .week { margin-top: 18px; } }
 @media (max-height: 500px) { .done { display: none; } .three { grid-template-columns: repeat(3, auto); width: auto; margin: 14px 0 8px; } .ask .stage { height: 84px; margin-bottom: 10px; } .ask .solo { border-radius: 22px; } }

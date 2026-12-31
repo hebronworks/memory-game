@@ -4,9 +4,9 @@ import { ITEMS } from './art.js';
 import { face, shelf } from './cards.js';
 import { makeRound, makePath, makeTune, step, roundsFor } from './level.js';
 import { sfx, note } from './audio.js';
-import { pick, deal, buzz, move, POP, SOFT } from './motion.js';
+import { pick, deal, buzz, move, shake, POP, SOFT } from './motion.js';
 
-const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.100 6.600.9-4.800 4.600 1.200 6.600L12 17.500l-5.900 3.200 1.200-6.600L2.500 9.500l6.600-.9z"/></svg>';
+export const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.100 6.600.9-4.800 4.600 1.200 6.600L12 17.500l-5.900 3.200 1.200-6.600L2.500 9.500l6.600-.9z"/></svg>';
 const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const PADS = [ // 색을 구별하기 어려워도 모양으로 알 수 있다
   ['#c2410c', '<circle cx="12" cy="12" r="8.500"/>'], ['#0b7285', '<path d="M12 3l10 17H2z"/>'],
@@ -16,7 +16,6 @@ const PADS = [ // 색을 구별하기 어려워도 모양으로 알 수 있다
 const YES = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.500l3.300 3.300L13 5"/></svg>';
 const BULB = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v6M8 12.500v.1"/></svg>';
 const STOP = Symbol('stop');
-const shake = (el) => move(el, [0, -9, 9, -6, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 320, easing: 'ease-out' });
 
 export const frame = (T, k, hue) => `<div class="play ${k === 'pic' ? '' : 'tint'}" style="--g:${hue}"><header class="bar"><button data-a="quit">${CLOSE}${T.quit}</button><div class="clock" role="img" aria-label="${T.progress(0, 1)}"><b></b></div><p class="stars" aria-label="${T.stars(0)}">${STAR}<b>0</b></p></header>
   <h1 tabindex="-1" aria-live="polite">${T.ready}</h1><div class="field"><p class="tip">${T.how[k]}</p></div><div class="foot"><button class="go plain hold">${T.seen}</button></div></div>`;
@@ -146,7 +145,7 @@ export async function start({ view, T, k, level, minutes, first, alive, practice
     const veil = document.createElement('div'); veil.className = 'veil'; root.append(veil);
     const n = await sheet('ask', `<b>${T.quitTitle}</b><span>${s.rounds >= 3 ? T.quitOk : T.quitSoon}</span>`, [[T.keepOn, true], [T.quit, false]]);
     veil.remove(); rest.forEach((x) => { x.inert = false; }); paused = null; go();
-    return n === 1 ? { right: s.right, rounds: s.rounds, from: level, to: s.level } : null;
+    return n === 1 ? { right: s.right, rounds: s.rounds, early: true } : null;
   };
   try {
     await c.wait(first ? 400 : 1300);
@@ -158,7 +157,7 @@ export async function start({ view, T, k, level, minutes, first, alive, practice
     }
     while (s.rounds < total) {
       const r = await GAMES[k](c, s.level); c.button('');
-      await c.wait(420); s.rounds++; Object.assign(s, step(s, r.right, r.helped));
+      await c.wait(420); s.rounds++; Object.assign(s, step(s, r.right, r.helped)); s.level = Math.min(s.level, level); // 단계의 레벨보다 어려워지지 않고, 힘들면 쉬워진다
       bar.firstChild.style.width = `${(s.rounds / total) * 100}%`; bar.ariaLabel = T.progress(s.rounds, total);
       let say;
       if (r.right) {
@@ -167,6 +166,6 @@ export async function start({ view, T, k, level, minutes, first, alive, practice
       } else { s.row = 0; sfx.oops(); say = `<i>${BULB}</i><b>${T.was[k]}</b>${r.answer ? `<em>${r.answer}</em>` : ''}`; }
       await sheet(r.right ? 'yes' : 'no', say, [[T.goOn, true]]); if (!alive()) throw STOP;
     }
-    end({ right: s.right, rounds: s.rounds, from: level, to: s.level });
+    end({ right: s.right, rounds: s.rounds });
   } catch (e) { if (e !== STOP) throw e; }
 }

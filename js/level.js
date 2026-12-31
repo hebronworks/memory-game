@@ -55,9 +55,16 @@ export function makeTune(level, r = Math.random) {
   return { pads, tune };
 }
 
-// 오늘의 게임. 모든 게임이 돌아가며 나오고, 처음에 고른 종류는 두 배로 자주 나온다. 이틀 이어서 같은 게임은 없다
-export function dailyGame(date, liked, all) {
-  const like = all.filter((k) => liked.includes(k)); const rest = all.filter((k) => !liked.includes(k)); const half = Math.ceil(rest.length / 2);
-  const turn = [...like, ...rest.slice(0, half), ...like, ...rest.slice(half)];
-  return turn[Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5) % turn.length];
+/* 길: 레벨 10개, 레벨마다 다섯 단계. 단계 번호는 1부터 50까지 이어진다 */
+export const STEPS_PER = 5;
+export const LAST = MAX * STEPS_PER;
+export const lvOf = (n) => Math.min(MAX, Math.ceil(n / STEPS_PER));
+export const noOf = (n) => ((n - 1) % STEPS_PER) + 1; // 레벨 안에서 몇 번째 단계인지
+export const firstOf = (level) => (level - 1) * STEPS_PER + 1;
+// 앞의 네 단계는 네 가지 운동을 한 번씩(좋아하는 것부터), 다섯째는 좋아하는 운동으로 마무리한다
+export function kindOf(n, liked, all) {
+  const like = all.filter((k) => liked.includes(k)); const order = [...like, ...all.filter((k) => !like.includes(k))];
+  return noOf(n) === STEPS_PER ? (like.length ? like : all)[(lvOf(n) - 1) % (like.length || all.length)] : order[noOf(n) - 1];
 }
+// 끝까지 하면 누구나 별 하나. 많이 맞힐수록 별이 늘어난다
+export const starsOf = (right, rounds) => (right >= rounds * 0.9 ? 3 : right >= rounds * 0.6 ? 2 : 1);

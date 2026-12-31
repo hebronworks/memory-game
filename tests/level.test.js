@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX, START, STEPS, nextLevel, makeRound, step, makePath, makeTune, dailyGame } from '../js/level.js';
+import { MAX, START, STEPS, nextLevel, makeRound, step, makePath, makeTune, LAST, STEPS_PER, lvOf, noOf, firstOf, kindOf, starsOf } from '../js/level.js';
 
 const run = (answers) => answers.reduce((lv, ok, i) => nextLevel(lv, ok, i), START);
 
@@ -55,12 +55,18 @@ test('가락은 있는 소리만 쓰고 같은 소리가 세 번 이어지지 �
   }
 });
 
-test('오늘의 게임: 모든 게임이 나오고, 고른 것은 더 자주, 이틀 연속은 없다', () => {
+test('길: 레벨마다 네 가지 운동이 모두 나오고 좋아하는 운동으로 끝난다', () => {
   const all = ['pic', 'num', 'path', 'beat'];
-  for (let m = 0; m < 16; m++) {
-    const liked = all.filter((_, i) => m & (1 << i)); const days = [...Array(420)].map((_, i) => dailyGame(new Date(2026, 11, 1 + i), liked, all));
-    const n = (k) => days.filter((d) => d === k).length;
-    assert.ok(all.every(n)); assert.ok(days.every((d, i) => d !== days[i - 1]));
-    liked.forEach((a) => all.filter((k) => !liked.includes(k)).forEach((b) => assert.ok(n(a) > n(b))));
+  assert.equal(LAST, 50); assert.equal(lvOf(1), 1); assert.equal(lvOf(5), 1); assert.equal(lvOf(6), 2); assert.equal(lvOf(LAST), MAX); assert.equal(lvOf(LAST + 1), MAX);
+  for (let m = 0; m < 16; m++) for (let lv = 1; lv <= MAX; lv++) {
+    const liked = all.filter((_, i) => m & (1 << i)); const s = [...Array(STEPS_PER)].map((_, i) => firstOf(lv) + i);
+    assert.ok(s.every((n, i) => lvOf(n) === lv && noOf(n) === i + 1));
+    assert.equal(new Set(s.slice(0, 4).map((n) => kindOf(n, liked, all))).size, 4);
+    if (liked.length) { assert.ok(liked.includes(kindOf(s[0], liked, all))); assert.ok(liked.includes(kindOf(s[4], liked, all))); }
   }
+});
+
+test('별은 끝까지 하면 하나 이상이고 많이 맞힐수록 는다', () => {
+  assert.deepEqual([0, 5, 6, 8, 9, 10].map((r) => starsOf(r, 10)), [1, 1, 2, 2, 3, 3]);
+  assert.equal(starsOf(3, 3), 3);
 });

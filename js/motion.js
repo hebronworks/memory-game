@@ -85,3 +85,5 @@ export function grow(view, old, a) {
   move(el, [{ clipPath: `inset(${Math.max(0, a.top - b.top)}px ${b.right - a.right}px ${Math.max(0, b.bottom - a.bottom)}px ${a.left - b.left}px round 30px)` }, { clipPath: 'inset(0 0 0 0 round 0px)' }], SOFT);
   [...el.querySelectorAll('.mid > *, .foot')].forEach((n, i) => move(n, [{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], SOFT, { delay: 130 + i * 55 }));
 }
+
+export const shake = (el) => move(el, [0, -9, 9, -6, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 320, easing: 'ease-out' });
