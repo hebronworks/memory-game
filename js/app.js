@@ -17,7 +17,7 @@ const TABS = ['home', 'bell', 'me']; // 아래쪽 메뉴
 const MAIN = [...TABS, 'games']; // 아래쪽 메뉴가 보이는 화면
 const STOPS = ['kind', 'intro', 'minutes', 'when', 'alarm', 'you']; // 위쪽 길에 보이는 여섯 정거장
 const stopOf = { test: 'intro', level: 'intro' };
-const fresh = () => ({ at: 'login', lang: /^ko/i.test(navigator.language) ? 'ko' : 'en', provider: '', kind: ['pic'], level: 0, minutes: 3, own: false, when: 'am', time: '09:00', days: [1, 1, 1, 1, 1, 1, 1], off: false, alarm: '', age: -1, gender: '', color: '#6741d9', mode: '', ready: false, log: {}, game: 'pic', from: 'home', lv: {}, last: { right: 0, from: 1, to: 1 } });
+const fresh = () => ({ at: 'login', lang: /^ko/i.test(navigator.language) ? 'ko' : 'en', provider: '', kind: ['pic'], level: 0, minutes: 3, own: false, when: 'am', time: '09:00', days: [1, 1, 1, 1, 1, 1, 1], off: false, alarm: '', age: -1, gender: '', color: '#6741d9', mode: '', ready: false, log: {}, game: 'pic', from: 'home', lv: {}, seen: {}, last: { right: 0, from: 1, to: 1 } });
 const TIMES = { am: '09:00', noon: '12:30', pm: '19:00' };
 
 let S = fresh();
@@ -120,14 +120,14 @@ const screens = {
 
   play: () => {
     const me = ++run; const k = S.game;
-    queueMicrotask(() => start({ view, T, k, level: levelOf(k), minutes: S.minutes, alive: () => me === run, end: finish }));
+    queueMicrotask(() => start({ view, T, k, level: levelOf(k), minutes: S.minutes, first: !S.seen[k], alive: () => me === run, practiced: () => { S.seen = { ...S.seen, [k]: 1 }; save(); }, end: finish }));
     return frame(T, k, HUE[k]);
   },
 
   win: () => {
     const { right, from, to } = S.last;
     const bits = [...Array(26)].map((_, i) => `<i class="bit" style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * 0.09}s;background:${['#ffc342', '#fff', '#fb8890', '#76e4b8'][i % 4]}"></i>`).join('');
-    return `<div class="ready win" style="--g:${HUE[S.game]}"><div class="mid">${bits}<h1 tabindex="-1">${T.winTitle}</h1>${right ? `<p class="score"><b>${right}</b>${T.winScore(right)}</p>` : ''}<p>${to > from ? T.winUp(to) : T.winSub}</p></div><div class="foot"><button class="go start" data-a="home">${T.goHome}</button><button class="again" data-a="play">${T.onceMore}</button></div></div>`;
+    return `<div class="ready win" style="--g:${HUE[S.game]}"><div class="mid">${bits}<h1 tabindex="-1">${T.winTitle}</h1>${right ? `<p class="score"><b>${right}</b>${T.winScore(right)}</p>` : ''}<p>${to > from ? T.winUp(to) : T.winSub}</p>${week()}</div><div class="foot"><button class="go start" data-a="home">${T.goHome}</button><button class="again" data-a="play">${T.onceMore}</button></div></div>`;
   },
 
   bell: () => `<div class="pad">${head(T.tabs.bell)}<button class="row toggle" role="switch" aria-checked="${!S.off}" data-a="toggle"><span>${T.remind}</span><i class="switch"></i></button>
@@ -209,6 +209,7 @@ function show(from) {
   const dir = was && editing ? 1 : tab && !was && !['login', 'done'].includes(from) ? -1 : ORDER.indexOf(S.at) < ORDER.indexOf(from) ? -1 : 1;
   if (['game', 'play'].includes(S.at) && from0) { const old = view.firstElementChild; render(); grow(view, old, from0); from0 = null; return; }
   leave(view, dir); render(); enter(view, dir);
+  if (S.at === 'win') setTimeout(() => pick(view.querySelector('.now i')), 500);
   if (was && TABS.includes(S.at)) pick(document.querySelector(`#tabs [data-tab=${S.at}] i`));
   if (S.at === 'level') countUp(view.querySelector('.lv'), S.level, (n) => `${T.level} ${n}`, (n) => { view.querySelectorAll('.steps i').forEach((s, i) => s.classList.toggle('on', i < n)); if (n > 1) sfx.count(n); });
 }
@@ -245,7 +246,7 @@ const acts = {
   more() { S.minutes = Math.min(60, S.minutes + 1); redraw('[data-a=more]'); roll(view.querySelector('.count b'), 1); },
   play() { go('play', S.at === 'win'); },
   // 세 판 넘게 했으면 그만해도 오늘 한 것으로 친다
-  quit() { const r = view.querySelector('.play').summary?.(); if (r?.rounds >= 3) finish(r); else acts.leave(); },
+  async quit() { const me = run; const r = await view.querySelector('.play').askQuit?.(); if (!r || me !== run) return; if (r.rounds >= 3) finish(r); else acts.leave(); },
   home() { S.ready = true; go('home', true); },
   games() { go('games'); },
   leave() { go(S.from === 'games' ? 'games' : 'home', true); },

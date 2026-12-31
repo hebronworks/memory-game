@@ -31,6 +31,9 @@ export function step({ level, streak }, right, helped = false) {
 // 순서를 외우는 게임은 그림 고르기보다 어려워서 절반 레벨에서 시작한다
 export const firstLevel = (kind, level) => (kind === 'path' || kind === 'beat' ? Math.ceil((level || 1) / 2) : level || 1);
 
+// 고른 시간만큼의 문제 수. 한 문제에 20초쯤 걸린다. 시간으로 끊지 않아서 천천히 해도 손해가 없다
+export const roundsFor = (minutes) => Math.max(3, Math.round(minutes * 3.2));
+
 // 이웃한 칸으로만 이어지고 같은 칸을 두 번 지나지 않는 길
 export function makePath(level, r = Math.random) {
   const size = level <= 3 ? 3 : level <= 7 ? 4 : 5; const len = level + 2;
