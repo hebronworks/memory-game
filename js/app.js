@@ -7,19 +7,17 @@ import { TEXT } from './i18n.js';
 import { GOOGLE, APPLE, KAKAO } from './brand.js';
 import { paint } from './color.js';
 import { panel } from './panel.js';
-import { calm, leave, enter, pick, roll, deal, countUp, buzz, land, grow, shake } from './motion.js';
+import { calm, leave, enter, pick, roll, deal, countUp, buzz, land, grow, shake, move } from './motion.js';
 
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
 const KEY = 'dotorio-onboarding-3';
-const ORDER = ['login', 'kind', 'intro', 'test', 'level', 'minutes', 'when', 'alarm', 'you', 'done', 'home', 'games', 'bell', 'me', 'game', 'play', 'win', 'walk', 'talk', 'day'];
+const ORDER = ['login', 'kind', 'intro', 'test', 'level', 'minutes', 'when', 'alarm', 'you', 'done', 'home', 'games', 'bell', 'me', 'game', 'play', 'win'];
 const TABS = ['home', 'bell', 'me']; // 아래쪽 메뉴
 const MAIN = [...TABS, 'games']; // 아래쪽 메뉴가 보이는 화면
-const AFTER = ['win', 'walk', 'talk', 'day']; // 기억 운동을 마친 뒤 이어지는 화면
-const HABITS = ['mind', 'walk', 'talk']; // 하루 습관 세 가지
 const STOPS = ['kind', 'intro', 'minutes', 'when', 'alarm', 'you']; // 위쪽 길에 보이는 여섯 정거장
 const stopOf = { test: 'intro', level: 'intro' };
-const fresh = () => ({ at: 'login', lang: /^ko/i.test(navigator.language) ? 'ko' : 'en', provider: '', kind: ['pic'], level: 0, minutes: 3, own: false, when: 'am', time: '09:00', days: [1, 1, 1, 1, 1, 1, 1], off: false, alarm: '', age: -1, gender: '', color: '#6741d9', mode: '', ready: false, log: {}, habit: {}, asked: '', game: 'pic', from: 'home', view: 0, won: {}, run: 0, seen: {}, last: { right: 0, stars: 0, lv: 0, up: false } });
+const fresh = () => ({ at: 'login', lang: /^ko/i.test(navigator.language) ? 'ko' : 'en', provider: '', kind: ['pic'], level: 0, minutes: 3, own: false, when: 'am', time: '09:00', days: [1, 1, 1, 1, 1, 1, 1], off: false, alarm: '', age: -1, gender: '', color: '#6741d9', mode: '', ready: false, log: {}, game: 'pic', from: 'home', view: 0, won: {}, run: 0, seen: {}, last: { right: 0, stars: 0, lv: 0, up: false } });
 const KINDS = ['pic', 'num', 'path', 'beat'];
 const TIMES = { am: '09:00', noon: '12:30', pm: '19:00' };
 
@@ -33,7 +31,7 @@ if (S.stage) { // 예전의 '길'에서 모은 별을 옮긴다. 한 레벨이 �
 }
 S.level = levelUp(S.won, S.level, KINDS); S.view ||= S.level;
 // 설정을 마치고 로그인한 사람은 첫 설정으로 되돌아가지 않는다
-const inside = (at) => (at === 'play' ? 'game' : S.ready && S.provider && ![...MAIN, 'game', ...AFTER].includes(at) ? 'home' : at); // 하던 게임은 준비 화면부터 다시
+const inside = (at) => (at === 'play' ? 'game' : S.ready && S.provider && ![...MAIN, 'game', 'win'].includes(at) ? 'home' : at); // 하던 게임은 준비 화면부터 다시
 S.at = inside(S.at);
 let T = TEXT[S.lang];
 let run = 0;         // 화면을 떠나면 진행 중이던 문제를 멈춘다
@@ -64,23 +62,13 @@ const TAB = {
   me: line('<circle cx="12" cy="8" r="4"/><path d="M4.500 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/>'),
 };
 // 게임마다 색과 움직이는 그림이 다르다. 게임을 추가할 때 여기에 한 줄을 더한다
-const HUE = { pic: 'var(--c)', num: '#c2410c', path: '#2b7a3e', beat: '#0b7285', walk: '#2b7a3e', talk: '#b0246a' };
-const solo = (h) => `<span class="solo">${img(h === 'walk' ? 'shoe' : 'talk')}</span>`;
+const HUE = { pic: 'var(--c)', num: '#c2410c', path: '#2b7a3e', beat: '#0b7285' };
 const demoOf = {
   pic: () => `<div class="trio">${TRIO.map((v, i) => tile(v, i)).join('')}</div>`,
   num: () => `<div class="trio">${[7, 3, 9].map((v, i) => tile(v, i)).join('')}</div>`,
   path: () => `<div class="walk">${[0, 1, -1, -1, -1, 2, 3, 4].map((n) => `<i style="--i:${n}"></i>`).join('')}</div>`,
   beat: () => `<div class="bars">${[46, 78, 58, 100, 70].map((h, i) => `<i style="height:${h}%;--i:${i}"></i>`).join('')}</div>`,
 };
-const doneToday = (k) => { const d = S.log[dayKey(new Date())]; return k ? Array.isArray(d) && d.includes(k) : !!d; };
-const did = (h) => (h === 'mind' ? doneToday() : !!S.habit[dayKey(new Date())]?.[h]);
-const nextHabit = () => HABITS.find((h) => !did(h));
-// 기억 운동을 마치면 하루에 한 번만 이어서 묻는다. 그 뒤로는 홈 카드에서 기다린다
-const toAsk = () => (S.asked === dayKey(new Date()) ? '' : HABITS.slice(1).find((h) => !did(h)) || '');
-const POPS = { mind: 'strawberry', walk: 'shoe', talk: 'talk' };
-// 오늘 습관 세 가지. 아직 안 한 걷기와 안부는 눌러서 답한다
-const trip = () => `<div class="trip" role="group" aria-label="${T.todayHabits}">${HABITS.map((h) => { const ok = did(h); const body = `${ok ? CHECK : img(POPS[h])}${T.short[h]}${ok ? `<span class="sr">${T.did}</span>` : ''}`; return ok || h === 'mind' ? `<span class="${ok ? 'ok' : ''}">${body}</span>` : `<button data-ask="${h}">${body}</button>`; }).join('')}</div>`;
-
 /* 레벨과 훈련 */
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="3"/></svg>';
 const starRow = (k) => `<span class="srow" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i <= k ? 'on' : ''}">${STAR}</i>`).join('')}</span>`;
@@ -90,7 +78,6 @@ const isOpen = (lv) => lv <= S.level || countOf(lv) > 0;
 const diffOf = (k) => firstLevel(k, S.run || S.level);
 const place = (level) => { S.level = level; S.view = level; };
 const order = () => [...KINDS.filter((k) => S.kind.includes(k)), ...KINDS.filter((k) => !S.kind.includes(k))]; // 좋아하는 것을 앞에 둔다
-const question = (h) => `<div class="ready ask" style="--g:${HUE[h]}"><div class="mid"><span class="stage" aria-hidden="true">${solo(h)}</span><h1 tabindex="-1">${T.asks[h]}</h1><p>${T.whys[h]}</p></div><div class="foot"><button class="go start" data-yes="${h}">${T.yes[h]}</button><button class="again" data-later="${h}">${T.notYet}</button></div></div>`;
 const weekDays = () => { const now = new Date(); const day = (now.getDay() + 6) % 7; return [...Array(day + 1)].filter((_, i) => { const d = new Date(now); d.setDate(now.getDate() - i); return S.log[dayKey(d)]; }).length; };
 // 이번 주 일곱 칸. 게임을 하면 오늘 칸이 채워진다
 const week = () => {
@@ -131,13 +118,15 @@ const screens = {
     return `<div class="pad mid">${bits}<div class="hero seal" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M17 33l10.500 10.500L47.500 22" pathLength="1"/></svg></div>${head(T.doneTitle)}${ticket(rows)}</div>${foot(T.play, { a: 'home' })}`;
   },
 
-  // 홈: 위에는 레벨 줄, 아래에는 그 레벨의 훈련 네 개를 같은 크기로. 훈련 사이에는 순서가 없다
+  // 홈: 레벨이라는 상자 안에 훈련 네 개가 들어 있다. 화살표로 다른 레벨을 넘겨 본다
   home: () => {
-    const lv = S.view; const n = countOf(lv); const all = Object.values(S.won).reduce((a, v) => a + v, 0);
-    const say = n === KINDS.length ? T.lvFull : lv < S.level && !n ? T.lvSkip : n ? T.lvLeft(KINDS.length - n) : T.lvGo;
-    return `<div class="way"><header><h1 tabindex="-1">${T.level} ${lv}</h1><p class="sum" aria-label="${T.starsN(all)}">${STAR}<b>${all}</b></p><p class="say2">${say}</p>
-      <div class="levels" role="group" aria-label="${T.level}">${[...Array(MAX)].map((_, i) => i + 1).map((l) => { const full = countOf(l) === KINDS.length; return `<button data-lv="${l}" class="${full ? 'full' : isOpen(l) ? '' : 'shut'}" ${l === lv ? 'aria-current="true"' : ''} aria-label="${T.level} ${l}${full ? `, ${T.did}` : isOpen(l) ? '' : `, ${T.locked}`}">${isOpen(l) ? l : LOCK}${full ? `<u>${CHECK}</u>` : ''}</button>`; }).join('')}</div></header>${trip()}
-      <div class="pad four">${order().map((k) => { const g = got(lv, k); return `<button class="train ${g ? 'won' : ''}" data-train="${k}" style="--g:${HUE[k]}" aria-label="${T.games[k]}, ${g ? T.starsN(g) : T.start}">${g ? `<u>${CHECK}</u>` : ''}<span class="plate">${kindArt(k)}</span><b>${T.games[k]}</b>${g ? starRow(g) : `<span class="cta">${T.start}</span>`}</button>`; }).join('')}</div></div>`;
+    const lv = S.view; const open = isOpen(lv); const n = countOf(lv); const full = n === KINDS.length; const all = Object.values(S.won).reduce((a, v) => a + v, 0);
+    const say = !open ? T.lockedMsg : full ? T.lvFull : lv < S.level && !n ? T.lvSkip : n ? T.lvCount(n, KINDS.length - n) : T.lvGo;
+    const arrow = (l, d) => `<button class="turn" data-lv="${l}" aria-label="${T.level} ${l}" ${l < 1 || l > MAX ? 'disabled' : ''}>${d}</button>`;
+    return `<div class="pad home"><div class="hi"><h1 tabindex="-1">${T.homeTitle}</h1><p class="sum" aria-label="${T.starsN(all)}">${STAR}<b>${all}</b></p></div>
+      <section class="box-lv ${open ? '' : 'shut'}" aria-label="${T.level} ${lv}"><div class="lvhead">${arrow(lv - 1, BACK)}<h2 aria-live="polite">${open ? '' : LOCK}${T.level} ${lv}${full ? `<u>${CHECK}</u>` : ''}</h2>${arrow(lv + 1, NEXT)}</div>
+      <div class="segs" aria-hidden="true">${KINDS.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div><p class="say2">${say}</p>
+      <div class="four">${order().map((k) => { const g = got(lv, k); return `<button class="train ${g ? 'won' : ''}" data-train="${k}" style="--g:${HUE[k]}" aria-label="${T.games[k]}, ${!open ? T.locked : g ? `${T.fin}, ${T.starsN(g)}` : T.start}"><span class="plate">${kindArt(k)}</span><b>${T.games[k]}</b>${g ? `${starRow(g)}<span class="fin">${CHECK}${T.fin}</span>` : `<span class="cta">${open ? T.start : LOCK}</span>`}</button>`; }).join('')}</div></section></div>`;
   },
 
   // 모든 게임을 같은 크기로. 누르면 바로 그 게임이 열린다
@@ -154,13 +143,8 @@ const screens = {
 
   win: () => {
     const { right, stars, lv, up } = S.last; const left = lv ? KINDS.length - countOf(lv) : 0;
-    return `<div class="ready win" style="--g:${HUE[S.game]}"><div class="mid">${confetti()}${stars ? starRow(stars) : `<span class="done" aria-hidden="true">${CHECK}</span>`}<h1 tabindex="-1">${up ? T.levelDone(lv) : T.winTitle}</h1><p>${up ? (lv < MAX ? T.levelNext(lv + 1) : T.allDone) : right ? T.winScore(right) : T.winSub}</p>${!up && left ? `<p>${T.lvLeft(left)}</p>` : ''}${week()}</div><div class="foot"><button class="go start" data-a="after">${toAsk() ? T.goOn : T.goHome}</button><button class="again" data-a="play">${T.onceMore}</button></div></div>`;
+    return `<div class="ready win" style="--g:${HUE[S.game]}"><div class="mid">${confetti()}${stars ? starRow(stars) : `<span class="done" aria-hidden="true">${CHECK}</span>`}<h1 tabindex="-1">${up ? T.levelDone(lv) : T.winTitle}</h1><p>${up ? (lv < MAX ? T.levelNext(lv + 1) : T.allDone) : right ? T.winScore(right) : T.winSub}</p>${!up && left ? `<p>${T.lvLeft(left)}</p>` : ''}${week()}</div><div class="foot"><button class="go start" data-a="home">${T.goHome}</button><button class="again" data-a="play">${T.onceMore}</button></div></div>`;
   },
-
-  // 생활 습관은 한 번에 하나만 묻는다. '아직이요'라고 하면 홈 카드에 남겨 둔다
-  walk: () => question('walk'),
-  talk: () => question('talk'),
-  day: () => `<div class="ready win" style="--g:var(--c)"><div class="mid">${confetti()}<h1 tabindex="-1">${T.dayTitle}</h1><ul class="three">${HABITS.map((h) => `<li><i>${CHECK}</i>${T.habits[h]}</li>`).join('')}</ul><p>${T.winSub}</p></div><div class="foot"><button class="go start" data-a="home">${T.goHome}</button></div></div>`,
 
   bell: () => `<div class="pad">${head(T.tabs.bell)}<button class="row toggle" role="switch" aria-checked="${!S.off}" data-a="toggle"><span>${T.remind}</span><i class="switch"></i></button>
     ${S.off ? `<p class="sub">${T.offSub}</p>` : `<div class="ticket"><button data-edit="when"><span>${T.rows.when}</span><b>${whenText()}</b></button></div><h2>${T.howRing}</h2><div class="stack">${['ring', 'nudge'].map((k) => row(`data-alarm="${k}"`, S.alarm === k, `<span>${T[k]}<small>${T[`${k}D`]}</small></span>`)).join('')}</div>`}</div>`,
@@ -224,21 +208,15 @@ function finish(r) {
   S.last = { right: r.right, stars, lv, up }; sfx.win(); go('win', true);
 }
 
-// 훈련 칸을 눌렀을 때: 처음이면 바로 시작, 마친 것이면 별을 보여주는 준비 화면
+// 훈련 칸을 눌렀을 때: 처음이면 바로 시작, 마친 것이면 별을 보여주는 준비 화면. 잠긴 레벨이면 안내
 function openTrain(k, el) {
+  if (!isOpen(S.view)) { shake(el); view.querySelector('.toast')?.remove(); view.insertAdjacentHTML('beforeend', `<p class="toast" role="status">${T.lockedMsg}</p>`); setTimeout(() => view.querySelector('.toast')?.remove(), 2600); return; }
   from0 = el.getBoundingClientRect(); S.run = S.view; S.game = k; S.from = 'home'; sfx.next(); go(got(S.view, k) ? 'game' : 'play');
 }
-function openLevel(lv, el) {
-  if (isOpen(lv)) { S.view = lv; redraw(`[data-lv="${lv}"]`); deal(view.querySelectorAll('.train')); return; }
-  shake(el); view.querySelector('.toast')?.remove(); view.insertAdjacentHTML('beforeend', `<p class="toast" role="status">${T.lockedMsg}</p>`); setTimeout(() => view.querySelector('.toast')?.remove(), 2600);
-}
-// 걷기, 안부에 답했을 때
-function answer(h, yes) {
-  const day = dayKey(new Date()); const chain = S.asked !== day;
-  if (yes) { S.habit = { [day]: { ...S.habit[day], [h]: 1 } }; sfx.yes(); }
-  if (chain && h === 'walk' && !did('talk')) return go('talk', true); // 운동 뒤에 이어서 묻는 중
-  S.asked = day;
-  if (yes && !nextHabit()) { sfx.win(); go('day', true); } else go('home', true);
+function openLevel(lv) {
+  const dir = lv > S.view ? 1 : -1; S.view = lv; redraw();
+  const keep = view.querySelector(`.turn:${dir > 0 ? 'last' : 'first'}-of-type`); (keep.disabled ? view.querySelector('.turn:not(:disabled)') : keep).focus({ preventScroll: true });
+  move(view.querySelector('.lvhead h2'), [{ transform: `translateX(${dir * 40}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }]); move(view.querySelector('.four'), [{ transform: `translateX(${dir * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }]);
 }
 
 /* 이동 */
@@ -258,14 +236,14 @@ function render() {
   trail.querySelector('.fill').style.width = `${((now + 1) / (STOPS.length + 1)) * 100}%`;
   const h = screens[S.at]();
   if (h) view.innerHTML = h;
-  if (S.at === 'home') { const r = view.querySelector('.levels'); const c = r.querySelector('[aria-current]'); r.scrollLeft = c.offsetLeft - (r.clientWidth - c.offsetWidth) / 2; }
+  
   demo();
 }
 // 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서 들어온다
 function show(from) {
   const tab = MAIN.includes(S.at); const was = MAIN.includes(from);
   const dir = was && editing ? 1 : tab && !was && !['login', 'done'].includes(from) ? -1 : ORDER.indexOf(S.at) < ORDER.indexOf(from) ? -1 : 1;
-  if (['game', 'play', 'walk', 'talk'].includes(S.at) && from0) { const old = view.firstElementChild; render(); grow(view, old, from0); from0 = null; return; }
+  if (['game', 'play'].includes(S.at) && from0) { const old = view.firstElementChild; render(); grow(view, old, from0); from0 = null; return; }
   leave(view, dir); render(); enter(view, dir);
   if (S.at === 'home') deal(view.querySelectorAll('.train'));
   if (S.at === 'win') { deal(view.querySelectorAll('.srow .on')); setTimeout(() => pick(view.querySelector('.now i')), 500); }
@@ -309,7 +287,6 @@ const acts = {
   home() { S.ready = true; go('home', true); },
   games() { go('games'); },
   scratch() { place(1); go('minutes'); },
-  after() { go(toAsk() || 'home', true); },
   leave() { go(S.from === 'games' ? 'games' : 'home', true); },
   me() { go('me', true); },
   toggle() { S.off = !S.off; S.alarm ||= 'nudge'; redraw('[data-a=toggle]'); },
@@ -359,9 +336,7 @@ view.addEventListener('click', (e) => {
   else if (d.edit) { editing = S.at; go(d.edit); }
   else if (d.game) { from0 = b.getBoundingClientRect(); S.game = d.game; S.run = 0; S.from = S.at; sfx.next(); go('game'); }
   else if (d.train) openTrain(d.train, b);
-  else if (d.lv) openLevel(+d.lv, b);
-  else if (d.ask) { from0 = b.getBoundingClientRect(); S.asked = dayKey(new Date()); go(d.ask); }
-  else if (d.yes || d.later) answer(d.yes || d.later, !!d.yes);
+  else if (d.lv) openLevel(+d.lv);
 });
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.tab !== S.at) { buzz(); sfx.tap(); go(b.dataset.tab); } });
 view.addEventListener('change', (e) => { if (e.target.id === 'time' && e.target.value) { S.time = e.target.value; save(); } });
@@ -376,7 +351,7 @@ panel({
   screens: ORDER,
   state: () => S,
   jump(at) {
-    editing = ''; const main = [...MAIN, 'game', 'play', ...AFTER].includes(at); if (at === 'win' && !S.last.stars) S.last = { right: 8, stars: 2, lv: S.level, up: false };
+    editing = ''; const main = [...MAIN, 'game', 'play', 'win'].includes(at); if (at === 'win' && !S.last.stars) S.last = { right: 8, stars: 2, lv: S.level, up: false };
     if ((main || at === 'done') && !S.off) S.alarm ||= 'ring';
     if (main) { S.ready = true; S.provider ||= T.signs[0]; }
     go(at);
