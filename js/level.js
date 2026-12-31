@@ -19,3 +19,35 @@ export function makeRound(level, kind, items, r = Math.random) {
   const after = mixed ? shuffle(shelf.filter((x) => x !== taken), r) : shelf.map((x) => (x === taken ? null : x));
   return { shelf, taken, after, options: shuffle([taken, ...pool.slice(n)], r), seconds: 1.4 + n * 0.45 };
 }
+
+/* 게임 */
+// 세 번 이어서 맞히면 한 단계 올리고, 틀리면 한 단계 내린다. 열에 여덟쯤 맞히는 자리에 머문다.
+// 도움(다시 보기, 한 번 봐주기)을 받은 판은 단계를 바꾸지 않는다.
+export function step({ level, streak }, right, helped = false) {
+  if (!right) return { level: clamp(level - 1), streak: 0 };
+  if (helped) return { level, streak };
+  return streak + 1 >= 3 ? { level: clamp(level + 1), streak: 0 } : { level, streak: streak + 1 };
+}
+// 순서를 외우는 게임은 그림 고르기보다 어려워서 절반 레벨에서 시작한다
+export const firstLevel = (kind, level) => (kind === 'path' || kind === 'beat' ? Math.ceil((level || 1) / 2) : level || 1);
+
+// 이웃한 칸으로만 이어지고 같은 칸을 두 번 지나지 않는 길
+export function makePath(level, r = Math.random) {
+  const size = level <= 3 ? 3 : level <= 7 ? 4 : 5; const len = level + 2;
+  const near = (c) => { const x = c % size; const y = Math.floor(c / size); return [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < size && b < size).map(([a, b]) => b * size + a); };
+  for (;;) {
+    const path = [Math.floor(r() * size * size)];
+    while (path.length < len) {
+      const next = near(path.at(-1)).filter((c) => !path.includes(c));
+      if (!next.length) break;
+      path.push(next[Math.floor(r() * next.length)]);
+    }
+    if (path.length === len) return { size, path };
+  }
+}
+// 같은 소리가 세 번 이어지지 않는 가락
+export function makeTune(level, r = Math.random) {
+  const pads = level <= 2 ? 3 : level <= 6 ? 4 : 6; const tune = [];
+  while (tune.length < level + 1) { const n = Math.floor(r() * pads); if (!(tune.at(-1) === n && tune.at(-2) === n)) tune.push(n); }
+  return { pads, tune };
+}

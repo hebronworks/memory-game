@@ -149,7 +149,6 @@ img { display: block; }
 .ticket b { font-weight: 850; } .nb { white-space: nowrap; }
 .bit { position: absolute; top: -40px; width: 12px; height: 20px; border-radius: 4px; z-index: -1; animation: fall 2.1s ease-in both; pointer-events: none; }
 @keyframes fall { to { transform: translateY(960px) rotate(400deg); } }
-.toast { position: absolute; left: 24px; right: 24px; bottom: 110px; background: light-dark(#33271f, #fbf6f1); color: light-dark(#fff, #33271f); border-radius: 18px; padding: 16px; text-align: center; animation: in .2s; }
 @keyframes buzz { 0%, 48%, 100% { transform: none; } 6%, 18%, 30%, 42% { transform: rotate(-4deg); } 12%, 24%, 36% { transform: rotate(4deg); } }
 
 .opts.done button:not(.on) { opacity: .35; transition: opacity .2s; }
@@ -195,6 +194,36 @@ img { display: block; }
 .start { background: #fff; color: var(--gd); box-shadow: 0 5px 0 var(--gl); min-height: 68px; font-size: 25px; } .start:active:not(:disabled) { box-shadow: 0 0 0 transparent; }
 .ready :focus-visible { outline-color: #fff; }
 
+/* 게임: 위에는 그만하기, 시간, 맞힌 개수. 가운데는 놀이판, 아래는 버튼 하나 */
+.tint { --c: var(--g); --on: #fff; --deep: color-mix(in oklab, var(--c) 76%, #000); --soft: color-mix(in oklab, var(--c) 13%, var(--bg)); --cink: light-dark(var(--c), color-mix(in oklab, var(--c) 45%, #fff)); }
+.play { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--bg); }
+.bar { flex: none; display: flex; align-items: center; gap: 14px; background: var(--g); color: #fff; padding: calc(8px + env(safe-area-inset-top)) 18px 8px 10px; }
+.bar button { min-height: 52px; display: flex; align-items: center; gap: 4px; padding: 0 6px; font-size: 20px; font-weight: 850; white-space: nowrap; } .bar button svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.bar :focus-visible { outline-color: #fff; }
+.clock { flex: 1; height: 14px; border-radius: 7px; background: color-mix(in oklab, #000 28%, var(--g)); overflow: hidden; } .clock b { display: block; height: 100%; width: 0; border-radius: 7px; background: #fff; transition: width .3s linear; }
+.stars { display: flex; align-items: center; gap: 5px; font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; } .stars svg { width: 30px; fill: #ffd24a; }
+.play h1 { flex: none; text-align: center; font-size: 30px; padding: 18px 16px 12px; }
+.field { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 0 20px 4px; }
+.play .foot { padding-top: 12px; } .play .foot .go { background: var(--bg); box-shadow: inset 0 0 0 2px var(--rim); margin: 0; } .play .foot .go:active { transform: scale(.98); }
+.tip { margin: auto; font-size: 26px; text-align: center; color: var(--sub); }
+.field .shelf { max-height: none; min-height: 150px; } .field .opts button.on { background: var(--soft); }
+.field .front { container-type: size; } .field .front b { font-size: min(48cqw, 62cqh, 72px); } .field .front.back-in { border-style: solid; border-color: var(--c); background: var(--soft); color: var(--ink); }
+.cells { margin: auto; width: min(100%, 440px, 56vh); aspect-ratio: 1; display: grid; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); gap: clamp(7px, 2.6vw, 12px); }
+.cells button { overflow: hidden; line-height: 1; border-radius: 24%; background: light-dark(#ece5de, #3b322c); box-shadow: 0 4px 0 var(--edge); font-size: 30px; font-weight: 900; color: #fff; display: grid; place-items: center; }
+.cells .first { box-shadow: inset 0 0 0 5px var(--cink), 0 4px 0 var(--edge); color: var(--cink); font-size: 18px; }
+.cells .lit { background: var(--c); box-shadow: 0 4px 0 var(--deep); }
+.pads { flex: 1; min-height: 0; display: grid; gap: 14px; grid-template-columns: 1fr 1fr; max-height: 520px; margin-block: auto; width: 100%; } .pads.n3 { grid-template-columns: 1fr; }
+.pads button { min-height: 72px; border-radius: 28px; background: var(--p); box-shadow: 0 7px 0 color-mix(in oklab, var(--p) 72%, #000); display: grid; place-items: center; transition: transform .08s; }
+.pads svg { width: 54px; height: 54px; fill: #fff; }
+.pads .hit { background: color-mix(in oklab, var(--p) 22%, #fff); box-shadow: inset 0 0 0 7px var(--p), 0 0 0 color-mix(in oklab, var(--p) 72%, #000); transform: translateY(6px) scale(1.02); } .pads .hit svg { fill: var(--p); transform: scale(1.25); }
+.beads { flex: none; display: flex; justify-content: center; gap: 9px; min-height: 16px; } .beads i { width: 14px; height: 14px; border-radius: 50%; background: var(--line); } .beads .on { background: var(--c); }
+[inert] { cursor: default; }
+
+/* 게임 결과 */
+.win .mid { justify-content: center; } .win { position: relative; overflow: hidden; isolation: isolate; }
+.score { font-weight: 850; } .ready .score { font-size: 30px; margin-top: 18px; } .score b { font-size: 112px; font-weight: 950; line-height: 1; margin-inline-end: 8px; }
+.again { min-height: 60px; font-size: 22px; font-weight: 850; }
+
 /* 기록, 알림, 내 정보 */
 .box { border-radius: 26px; box-shadow: inset 0 0 0 2px var(--line); padding: 20px 18px 22px; } .box .steps { width: 100%; height: 130px; margin: 14px 0 0; }
 .week ol { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
@@ -223,7 +252,7 @@ img { display: block; }
 #panel-open { position: absolute; right: 100%; top: 40%; width: 20px; height: 72px; padding: 0; background: light-dark(#33271f, #fbf6f1); color: light-dark(#fff, #33271f); border-radius: 12px 0 0 12px; font-size: 18px; opacity: .55; }
 #panel-body { height: 100%; overflow-y: auto; padding: 20px; visibility: hidden; } #panel.open #panel-body { visibility: visible; }
 #panel h2 { font-size: 15px; margin: 18px 0 8px; color: var(--sub); } #panel h2:first-child { margin-top: 0; }
-#panel nav { display: grid; grid-template: repeat(8, auto) / 1fr 1fr; grid-auto-flow: column; gap: 2px; }
+#panel nav { display: grid; grid-template: repeat(9, auto) / 1fr 1fr; grid-auto-flow: column; gap: 2px; }
 #panel nav button { display: flex; gap: 6px; align-items: center; min-height: 44px; padding: 0 8px; white-space: nowrap; font-size: 15px; border-radius: 12px; text-align: start; }
 #panel nav span { color: var(--sub); width: 18px; font-variant-numeric: tabular-nums; }
 #panel nav [aria-current] { background: var(--c); color: var(--on); } #panel nav [aria-current] span { color: inherit; }

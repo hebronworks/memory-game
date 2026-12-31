@@ -1,7 +1,7 @@
 // 검토용 조작 패널: 화면 이동, 강조 색, 언어, 밝기.
 import { COLORS } from './color.js';
 
-const NAMES = { login: '로그인', kind: '게임 고르기', intro: '테스트 안내', test: '레벨 테스트', level: '테스트 결과', minutes: '훈련 시간', when: '알림 시간', alarm: '알림 방식', you: '나이·성별', done: '완료', home: '홈', games: '다른 게임', bell: '알림', me: '내 정보', game: '게임 준비' };
+const NAMES = { login: '로그인', kind: '게임 고르기', intro: '테스트 안내', test: '레벨 테스트', level: '테스트 결과', minutes: '훈련 시간', when: '알림 시간', alarm: '알림 방식', you: '나이·성별', done: '완료', home: '홈', games: '다른 게임', bell: '알림', me: '내 정보', game: '게임 준비', play: '게임', win: '게임 결과' };
 
 export function panel(app) {
   const el = document.createElement('aside');
@@ -17,7 +17,7 @@ export function panel(app) {
     body.innerHTML = `<h2>화면</h2><nav>${app.screens.map((id, i) => `<button data-go="${id}" ${s.at === id ? 'aria-current="true"' : ''}><span>${i + 1}</span>${NAMES[id]}</button>`).join('')}</nav>
       <h2>강조 색</h2><div class="dots-c">${COLORS.map(([c, n]) => `<button data-k="color" data-v="${c}" style="--d:${c}" aria-label="${n}" title="${n}" aria-pressed="${s.color === c}"></button>`).join('')}<label title="직접 고르기"><input type="color" id="own-color" value="${s.color}" aria-label="색 직접 고르기"></label></div>
       <h2>언어</h2>${seg('lang', [['ko', '한국어'], ['en', 'English']])}<h2>밝기</h2>${seg('mode', [['', '자동'], ['light', '밝게'], ['dark', '어둡게']])}
-      <button class="reset" data-reset>처음부터 다시</button><p class="memo">테스트 버전이라 로그인 버튼을 눌러도 계정은 만들어지지 않고, 알림도 울리지 않아요.</p>`;
+      <button class="reset" data-reset>처음부터 다시</button><p class="memo">테스트 버전이라 로그인 버튼을 눌러도 계정은 만들어지지 않고, 알림도 울리지 않아요. 게임은 실제로 할 수 있어요.</p>`;
   };
   open.onclick = () => show(!el.classList.contains('open'));
   body.addEventListener('click', (e) => {
