@@ -290,6 +290,12 @@ img { display: block; }
   body { background: light-dark(#f3f0ed, #110e0c); }
   #app { width: 430px; }
 }
+/* PC: 검토용 패널을 앱 옆에 늘 펼쳐 둔다 */
+@media (min-width: 800px) and (min-height: 501px) {
+  body:has(#panel) { display: flex; justify-content: center; gap: 28px; } body:has(#panel) #app { margin: 0; flex: none; }
+  #panel { position: static; transform: none; flex: none; height: calc(100dvh - 48px); margin-block: 24px; border-radius: 24px; box-shadow: none; overflow: hidden; }
+  #panel-open { display: none; } #panel #panel-body { visibility: visible; }
+}
 
 /* 휴대폰을 눕혔을 때: 왼쪽에 안내와 버튼, 오른쪽에 놀이판 */
 @media (max-height: 500px) and (orientation: landscape) {
