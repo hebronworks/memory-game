@@ -2,7 +2,7 @@ import { ITEMS, img } from './art.js';
 import { face, tile, shelf } from './cards.js';
 import { frame, start } from './play.js';
 import { sfx, unlock } from './audio.js';
-import { START, STEPS, nextLevel, makeRound, firstLevel } from './level.js';
+import { START, STEPS, nextLevel, makeRound, firstLevel, dailyGame } from './level.js';
 import { TEXT } from './i18n.js';
 import { GOOGLE, APPLE, KAKAO } from './brand.js';
 import { paint } from './color.js';
@@ -40,7 +40,7 @@ const head = (t, s = '') => `<div><h1 tabindex="-1">${t}</h1>${s ? `<p class="su
 const clock = (t) => { const [h, m] = t.split(':'); return new Date(2020, 0, 1, h, m).toLocaleTimeString(S.lang === 'ko' ? 'ko-KR' : 'en-US', { hour: 'numeric', minute: '2-digit' }); };
 const dayName = (i, w = 'narrow') => new Date(2024, 0, 1 + i).toLocaleDateString(S.lang === 'ko' ? 'ko-KR' : 'en-US', { weekday: w });
 
-const dayKey = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; // S.log의 열쇠. 게임을 마친 날에 1을 적는다
+const dayKey = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; // S.log의 열쇠. 게임을 마친 날에 한 게임 이름들을 적는다
 const levelOf = (k) => S.lv[k] || firstLevel(k, S.level); // 레벨은 게임마다 따로 자란다
 const whenText = () => (S.off ? T.off : `${S.days.every(Boolean) ? T.every : S.days.map((d, i) => (d ? dayName(i, 'short') : '')).filter(Boolean).join(' ')} <span class="nb">${clock(S.time)}</span>`);
 const ticket = (rows) => `<div class="ticket">${Object.entries(rows).map(([k, v]) => `<button data-edit="${k}"><span>${T.rows[k]}</span><b>${v}</b></button>`).join('')}</div>`;
@@ -64,7 +64,13 @@ const demoOf = {
   path: () => `<div class="walk">${[0, 1, -1, -1, -1, 2, 3, 4].map((n) => `<i style="--i:${n}"></i>`).join('')}</div>`,
   beat: () => `<div class="bars">${[46, 78, 58, 100, 70].map((h, i) => `<i style="height:${h}%;--i:${i}"></i>`).join('')}</div>`,
 };
-const today = () => { const n = new Date(); return S.kind[Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5) % S.kind.length] || 'pic'; };
+const today = () => dailyGame(new Date(), S.kind, KINDS);
+const doneToday = (k) => { const d = S.log[dayKey(new Date())]; return k ? Array.isArray(d) && d.includes(k) : !!d; };
+// 이번 주 일곱 칸. 게임을 하면 오늘 칸이 채워진다
+const week = () => {
+  const now = new Date(); const day = (now.getDay() + 6) % 7;
+  return `<ol class="week" aria-label="${T.week}">${[...Array(7)].map((_, i) => { const d = new Date(now); d.setDate(now.getDate() - day + i); const did = !!S.log[dayKey(d)]; return `<li class="${did ? 'did' : ''} ${i === day ? 'now' : ''}" ${i === day ? 'aria-current="date"' : ''}><i>${did ? CHECK : ''}</i><span aria-hidden="true">${dayName(i)}</span><span class="sr">${dayName(i, 'long')}${did ? `, ${T.did}` : ''}</span></li>`; }).join('')}</ol>`;
+};
 
 /* 화면들 */
 const row = (attr, on, body) => `<button class="row ${on ? 'on' : ''}" ${attr} aria-pressed="${!!on}">${body}${tick}</button>`;
@@ -101,10 +107,10 @@ const screens = {
 
   // 홈에는 오늘 할 게임 하나만 크게 둔다. 게임이 늘어도 이 화면은 그대로다
   home: () => {
-    const k = today();
-    return `<div class="pad home"><h1 tabindex="-1">${T.homeTitle}</h1>
-      <button class="game big" data-now="${k}" style="--g:${HUE[k]}"><span class="stage" aria-hidden="true">${demoOf[k]()}</span><b>${T.games[k]}</b><span class="how">${T.how[k]}</span><span class="cta">${T.start}</span></button>
-      <button class="more" data-a="games">${T.moreGames}${NEXT}</button>${S.off ? '' : `<p class="when">${T.daily(whenText())}</p>`}</div>`;
+    const k = today(); const again = doneToday(k);
+    return `<div class="pad home" style="--g:${HUE[k]}"><h1 tabindex="-1">${doneToday() ? T.homeDone : T.homeTitle}</h1>${week()}
+      <button class="game big" data-now="${k}" style="--g:${HUE[k]}"><span class="stage" aria-hidden="true">${demoOf[k]()}</span><b>${T.games[k]}</b><span class="how">${again ? `${CHECK}${T.didIt}` : T.how[k]}</span><span class="cta">${again ? T.onceMore : T.start}</span></button>
+      <button class="more" data-a="games">${T.moreGames}${NEXT}</button></div>`;
   },
   // 모든 게임을 같은 크기로. 누르면 바로 그 게임이 열린다
   games: () => `<div class="pad list"><button class="out" data-a="home">${BACK}${T.tabs.home}</button><h1 tabindex="-1">${T.gamesTitle}</h1>${KINDS.map((k) => `<button class="pickone" data-game="${k}" style="--g:${HUE[k]}"><span class="plate">${kindArt(k)}</span><span class="name"><b>${T.games[k]}</b>${T.how[k]}</span>${NEXT}</button>`).join('')}</div>`,
@@ -129,9 +135,7 @@ const screens = {
 
   me: () => {
     const rows = { you: [T.ages[S.age], T.genders[S.gender]].filter(Boolean).join(', ') || T.none, kind: S.kind.map((k) => T.kinds[k]).join(', '), minutes: T.min(S.minutes), intro: `${T.level} ${S.level || 1}` };
-    const now = new Date(); const day = (now.getDay() + 6) % 7;
-    const week = [...Array(7)].map((_, i) => { const d = new Date(now); d.setDate(now.getDate() - day + i); return !!S.log[dayKey(d)]; });
-    return `<div class="pad">${head(T.tabs.me)}<section class="box week"><h2>${T.week}<span>${T.weekSub(week.filter(Boolean).length)}</span></h2><ol>${week.map((d, i) => `<li class="${d ? 'did' : ''} ${i === day ? 'now' : ''}" ${i === day ? 'aria-current="date"' : ''} aria-label="${dayName(i, 'long')}${d ? `, ${T.did}` : ''}"><i>${d ? CHECK : ''}</i>${dayName(i)}</li>`).join('')}</ol></section>${ticket(rows)}<div class="ticket"><button data-a="lang"><span>${T.language}</span><b>${T.self}</b></button></div><button class="link quiet" data-a="logout">${T.logout}</button></div>`;
+    return `<div class="pad">${head(T.tabs.me)}${ticket(rows)}<div class="ticket"><button data-a="lang"><span>${T.language}</span><b>${T.self}</b></button></div><button class="link quiet" data-a="logout">${T.logout}</button></div>`;
   },
 };
 const numArt = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-9 22 34)"><rect x="4" y="13" width="34" height="42" rx="9" fill="#e8590c"/><text x="21" y="45" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#fff">7</text></g><g transform="rotate(8 44 34)"><rect x="28" y="11" width="33" height="42" rx="9" fill="#ffc342"/><text x="44.500" y="43" font-family="Arial" font-weight="bold" font-size="31" text-anchor="middle" fill="#191f28">3</text></g></svg>')}`;
@@ -174,9 +178,9 @@ async function play() {
   }
   S.level = level; S.lv = {}; sfx.win(); go('level', true);
 }
-// 게임을 마쳤을 때: 오늘 칸을 채우고 이 게임의 레벨을 기억한다
+// 게임을 마쳤을 때: 오늘 칸에 한 게임을 적고 이 게임의 레벨을 기억한다
 function finish(r) {
-  S.last = r; S.lv = { ...S.lv, [S.game]: r.to }; S.log[dayKey(new Date())] = 1;
+  S.last = r; S.lv = { ...S.lv, [S.game]: r.to }; const d = dayKey(new Date()); S.log[d] = [...new Set([S.log[d] || [], S.game].flat())];
   sfx.win(); go('win', true);
 }
 

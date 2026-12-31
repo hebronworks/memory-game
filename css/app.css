@@ -168,7 +168,6 @@ img { display: block; }
 .next { width: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .more { min-height: 64px; width: 100%; border-radius: 20px; box-shadow: inset 0 0 0 2px var(--rim); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 22px; font-weight: 850; transition: transform .06s; }
 .more:active, .pickone:active { transform: scale(.98); }
-.when { text-align: center; font-size: 18px; color: var(--sub); }
 
 /* 다른 게임: 네 개를 같은 크기로 */
 .list { gap: 14px; padding: calc(8px + env(safe-area-inset-top)) 20px 20px; } .list h1 { margin-bottom: 4px; }
@@ -226,11 +225,13 @@ img { display: block; }
 
 /* 기록, 알림, 내 정보 */
 .box { border-radius: 26px; box-shadow: inset 0 0 0 2px var(--line); padding: 20px 18px 22px; } .box .steps { width: 100%; height: 130px; margin: 14px 0 0; }
-.week ol { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.week li { display: grid; justify-items: center; gap: 6px; font-size: 17px; color: var(--sub); }
-.week i { width: min(40px, 100%); aspect-ratio: 1; border-radius: 50%; background: var(--line); display: grid; place-items: center; }
-.week .now { color: var(--cink); font-weight: 900; } .week .now i { background: var(--soft); box-shadow: inset 0 0 0 3px var(--c); }
-.week .did i { background: var(--c); } .week svg { width: 20px; fill: none; stroke: var(--on); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.week { list-style: none; margin: 0 0 4px; padding: 0 4px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.week li { position: relative; display: grid; justify-items: center; gap: 4px; font-size: 18px; line-height: 1.2; color: var(--sub); }
+.week i { width: 34px; height: 34px; border-radius: 50%; background: var(--line); display: grid; place-items: center; }
+.week .now { color: var(--ink); font-weight: 900; } .week .now i { background: none; box-shadow: inset 0 0 0 3px var(--ink); }
+.week .did i { background: var(--g); box-shadow: none; } .week svg, .how svg { width: 20px; fill: none; stroke: #fff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.how svg { width: 24px; vertical-align: -4px; margin-inline-end: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .toggle { justify-content: space-between; padding-right: 18px; }
 .switch { width: 66px; height: 38px; border-radius: 19px; background: var(--edge); position: relative; flex: none; transition: background .2s; }
 .switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 30px; height: 30px; border-radius: 50%; background: #fff; transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
@@ -273,3 +274,4 @@ img { display: block; }
 }
 @media (max-height: 690px) { h1 { font-size: 28px; } .pad { gap: 14px; padding-top: 12px; } .card { padding: 14px 10px 12px; } .card img { width: 66px; height: 66px; } .stack { gap: 11px; } .row { min-height: 64px; font-size: 20px; } .scene, .scene.ring { height: 118px; } .bell img { width: 70px; height: 70px; } .trio { height: 100px; } .lv { font-size: 48px; } .logo { font-size: 56px; margin-top: 24px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; } .bit { display: none; } .flip { transition-delay: 0s !important; } }
+@media (max-height: 740px) { .home { gap: 9px; padding-top: 14px; padding-bottom: 10px; } .home h1 { font-size: 26px; } .week i { width: 28px; height: 28px; } .week li { gap: 2px; } .big { padding-top: 14px; } .big b { font-size: 38px; margin-top: 8px; } .how { margin: 2px 0 10px; } .cta { min-height: 64px; } .more { min-height: 56px; } }

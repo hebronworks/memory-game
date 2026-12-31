@@ -51,3 +51,10 @@ export function makeTune(level, r = Math.random) {
   while (tune.length < level + 1) { const n = Math.floor(r() * pads); if (!(tune.at(-1) === n && tune.at(-2) === n)) tune.push(n); }
   return { pads, tune };
 }
+
+// 오늘의 게임. 모든 게임이 돌아가며 나오고, 처음에 고른 종류는 두 배로 자주 나온다. 이틀 이어서 같은 게임은 없다
+export function dailyGame(date, liked, all) {
+  const like = all.filter((k) => liked.includes(k)); const rest = all.filter((k) => !liked.includes(k)); const half = Math.ceil(rest.length / 2);
+  const turn = [...like, ...rest.slice(0, half), ...like, ...rest.slice(half)];
+  return turn[Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5) % turn.length];
+}

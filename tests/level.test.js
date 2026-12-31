@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX, START, STEPS, nextLevel, makeRound, step, makePath, makeTune } from '../js/level.js';
+import { MAX, START, STEPS, nextLevel, makeRound, step, makePath, makeTune, dailyGame } from '../js/level.js';
 
 const run = (answers) => answers.reduce((lv, ok, i) => nextLevel(lv, ok, i), START);
 
@@ -52,5 +52,15 @@ test('가락은 있는 소리만 쓰고 같은 소리가 세 번 이어지지 �
     const { pads, tune } = makeTune(lv);
     assert.equal(tune.length, lv + 1); assert.ok(tune.every((n) => n >= 0 && n < pads));
     assert.ok(!tune.some((n, i) => i > 1 && n === tune[i - 1] && n === tune[i - 2]));
+  }
+});
+
+test('오늘의 게임: 모든 게임이 나오고, 고른 것은 더 자주, 이틀 연속은 없다', () => {
+  const all = ['pic', 'num', 'path', 'beat'];
+  for (let m = 0; m < 16; m++) {
+    const liked = all.filter((_, i) => m & (1 << i)); const days = [...Array(420)].map((_, i) => dailyGame(new Date(2026, 11, 1 + i), liked, all));
+    const n = (k) => days.filter((d) => d === k).length;
+    assert.ok(all.every(n)); assert.ok(days.every((d, i) => d !== days[i - 1]));
+    liked.forEach((a) => all.filter((k) => !liked.includes(k)).forEach((b) => assert.ok(n(a) > n(b))));
   }
 });
